@@ -183,8 +183,10 @@ test('network requests: none, except Wikipedia photo lookups inside the Iconic A
   assert.deepEqual(loads.filter(re => re.test(outside)).map(String), [], 'a network load outside the photo loader');
   // The loader only fetches the two Wikipedia API URL builders and names no other origin.
   assert.deepEqual(loader.match(/https?:\/\/[^'"\s)]+/g) || [], []);
-  assert.deepEqual((loader.match(/fetch\(([^)]*)\)/g) || []), ["fetch(url, { referrerPolicy: 'no-referrer' })"]);
-  assert.deepEqual((loader.match(/getJson\((am\w+)\(/g) || []).sort(), ['getJson(amSearchUrl(', 'getJson(amSummaryUrl('].sort());
+  assert.deepEqual((loader.match(/fetch\(([^)]*)\)/g) || []), ['fetch(url)']);
+  // getJson is only ever handed the three Wikipedia/Commons API URL builders.
+  const calls = (loader.match(/getJson\([^;]*?\)\)/g) || []).filter((c) => !c.startsWith('getJson(url'));
+  assert.deepEqual(calls.sort(), ['getJson(amSearchUrl(place.name + \' \' + place.region))', 'getJson(isFile ? amCommonsFileUrl(names) : amTitleUrl(names))'].sort());
   for (const re of [/XMLHttpRequest/, /WebSocket/, /sendBeacon/, /innerHTML/]) assert.ok(!re.test(loader), String(re));
 });
 
@@ -277,7 +279,9 @@ test('Iconic Americas: 450+ well-formed places with valid kinds, vibes, short bl
   const need = ['id', 'name', 'country', 'region', 'near', 'kind', 'vibes', 'emoji', 'blurb', 'wiki', 'lat', 'lng'];
   const bad = AMERICAS.filter((p) => need.some((k) => p[k] === undefined || p[k] === '') || !AM_KIND[p.kind] ||
     !Array.isArray(p.vibes) || !p.vibes.length || p.vibes.length > 3 || p.vibes.some((v) => !AM_VIBE[v]) ||
-    p.blurb.length > 120 || /_|%[0-9A-F]{2}|https?:/.test(p.wiki) || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(p.id)).map((p) => p.name);
+    p.blurb.length > 120 || /_|%[0-9A-F]{2}|https?:/.test(p.wiki) || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(p.id) ||
+    (p.photo !== undefined && (typeof p.photo !== 'string' || /^File:|https?:|\//.test(p.photo))) ||
+    Object.keys(p).some((k) => !need.concat(['photo', 'nyc']).includes(k))).map((p) => p.name);
   assert.deepEqual(bad, []);
 });
 

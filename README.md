@@ -38,7 +38,8 @@ Americas**, from Niagara Falls and the Grand Canyon to Machu Picchu.
   state/province and country, its category and vibes, a one-line description
   and how far it is from Jersey City. Group by **🗺️ Country & State**,
   **✈️ Distance** (Road Trip / Short Flight / Cross-Country / Long Haul),
-  **🏷️ Category** or **✨ Vibe**; search and filter by vibe, category and region.
+  **🏷️ Category** or **✨ Vibe**; search and filter by vibe, category, region and
+  **📍 state / province**.
   Mark **✅ Been There** (with a "been to N of M" counter), add places to your
   **⭐ Bucket List**, and open **🗺️ Live Info** on Google Maps.
 - **🍽️ Eat Nearby** on every spot: famous food within walking distance, with
@@ -97,7 +98,9 @@ features plug into.
   one file; after that your browser caches it. (There's no service worker — that
   would break the single-file design.)
 - **Iconic Americas photos** are the one exception: each card loads the lead photo
-  from the place's Wikipedia article when you scroll near it. A **📷 Wikimedia**
+  from the place's Wikipedia article (or a hand-picked Wikimedia Commons photo
+  when the article has no free one) when you scroll near it, about 50 places per
+  request. A **📷 Wikimedia**
   credit on each photo links to its file page (photographer and licence). Your
   browser remembers which photo goes with which place, so each place is looked up
   once; a lookup that fails (offline, server busy) is tried again next time.

@@ -89,6 +89,22 @@ test('amFilter: vibe, category and region filters combine with Bucket List Only 
   assert.equal(ids({ hideBeen: true }).length, fixture.length - 2);
 });
 
+test('state filter: keyed by country and state, listed by country, narrowed by region', () => {
+  const { amFilter, amStates, amStateKey } = loadLogic();
+  const georgiaUS = P('ga-us', { region: 'Georgia', lat: 33.7, lng: -84.4 });
+  const all = fixture.concat([georgiaUS]);
+  assert.equal(amStateKey(georgiaUS), 'United States|Georgia');
+  assert.deepEqual(amFilter(all, { state: 'United States|Arizona' }).map((p) => p.id), ['canyon']);
+  assert.deepEqual(amFilter(all, { state: 'United States|New York' }).map((p) => p.id).sort(), ['liberty', 'niagara-us']);
+  assert.deepEqual(amFilter(all, { state: 'United States|Arizona', kind: 'historic' }), []);
+  const groups = amStates(all);
+  assert.deepEqual(groups.map((g) => g.country), ['United States', 'Canada', 'Mexico', 'Peru']);
+  assert.deepEqual(groups[0].states.map((s) => s.label), ['Arizona', 'Georgia', 'Illinois', 'New York', 'Texas']);
+  assert.deepEqual(groups[0].states.find((s) => s.label === 'New York'), { key: 'United States|New York', label: 'New York', count: 2 });
+  assert.deepEqual(amStates(all, 'south').map((g) => g.country), ['Peru']);
+  assert.deepEqual(amStates(all, 'south')[0].states, [{ key: 'Peru|Cusco', label: 'Cusco', count: 1 }]);
+});
+
 test('amRegionOf knows every country the data checker allows, and nothing else', () => {
   const { amRegionOf, AM_REGIONS } = loadLogic();
   assert.equal(amRegionOf('Peru').key, 'south');
@@ -124,15 +140,33 @@ test('makeStore keeps Iconic Americas marks across a save and reload', () => {
   assert.deepEqual(makeStore(storage).load(SEED, {}).americas.been, [AMERICAS[0].id]);
 });
 
-test('photo URLs: REST summary by title, search fallback, and the article link', () => {
-  const { amSummaryUrl, amSearchUrl, amArticleUrl } = loadLogic();
-  assert.equal(amSummaryUrl('Grand Canyon'), 'https://en.wikipedia.org/api/rest_v1/page/summary/Grand_Canyon');
-  assert.equal(amSummaryUrl('Chichén Itzá'), 'https://en.wikipedia.org/api/rest_v1/page/summary/Chich%C3%A9n_Itz%C3%A1');
-  assert.equal(amSummaryUrl('AC/DC'), 'https://en.wikipedia.org/api/rest_v1/page/summary/AC%2FDC');
+test('photo URLs: lead image by exact title (500px, redirects followed), search fallback, and the article link', () => {
+  const { amTitleUrl, amSearchUrl, amArticleUrl } = loadLogic();
+  const t = amTitleUrl('Chichén Itzá');
+  assert.ok(t.startsWith('https://en.wikipedia.org/w/api.php?'));
+  assert.ok(t.includes('origin=*') && t.includes('redirects=1') && t.includes('prop=pageimages') && t.includes('pithumbsize=500'));
+  assert.ok(t.endsWith('titles=Chich%C3%A9n%20Itz%C3%A1'));
+  assert.ok(amTitleUrl('AC/DC').endsWith('titles=AC%2FDC'));
   const s = amSearchUrl('Cloud Gate Illinois');
   assert.ok(s.startsWith('https://en.wikipedia.org/w/api.php?'));
   assert.ok(s.includes('origin=*') && s.endsWith('gsrsearch=Cloud%20Gate%20Illinois'));
   assert.equal(amArticleUrl('Old Faithful'), 'https://en.wikipedia.org/wiki/Old_Faithful');
+});
+
+test('amPickThumb accepts the thumb.wikimedia.org host Wikipedia now returns (real response shape)', () => {
+  const { amPickThumb, isWikimediaImage } = loadLogic();
+  // Captured from en.wikipedia.org on 2026-12-01: photos now come from thumb.wikimedia.org.
+  const real = { batchcomplete: '', query: { pages: { 46989: { pageid: 46989, ns: 0, title: 'Grand Canyon', thumbnail: {
+    source: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Canyon_River_Tree_%28165872763%29.jpeg/500px-Canyon_River_Tree_%28165872763%29.jpeg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+    width: 500, height: 321 } } } } };
+  assert.equal(amPickThumb(real), real.query.pages[46989].thumbnail.source);
+  assert.equal(amPickThumb({ type: 'standard', thumbnail: { source: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/X.jpg/330px-X.jpg' } }) !== null, true);
+  assert.equal(amPickThumb({ query: { pages: { '-1': { ns: 0, title: 'Nope', missing: '' } } } }), null, 'missing article');
+  assert.equal(isWikimediaImage('https://upload.wikimedia.org/a.jpg'), true);
+  assert.equal(isWikimediaImage('https://thumb.wikimedia.org/a.jpg'), true);
+  assert.equal(isWikimediaImage('https://thumb.wikimedia.org.evil.example/a.jpg'), false);
+  assert.equal(isWikimediaImage('https://evilwikimedia.org/a.jpg'), false);
+  assert.equal(isWikimediaImage('http://thumb.wikimedia.org/a.jpg'), false);
 });
 
 test('amPickThumb reads summary and search responses and accepts only Wikimedia image URLs', () => {
@@ -188,7 +222,7 @@ test('makePhotoCache batches writes, flushes on demand, and refuses non-Wikimedi
   assert.equal(writes, 2);
   c.flush();
   assert.equal(writes, 2, 'flush with nothing pending is a no-op');
-  data['nyc-todo:americas-img:v1'] = JSON.stringify({ A: 'javascript:alert(1)', B: 'https://upload.wikimedia.org/b.jpg', C: null });
+  data['nyc-todo:americas-img:v2'] = JSON.stringify({ A: 'javascript:alert(1)', B: 'https://upload.wikimedia.org/b.jpg', C: null });
   const edited = makePhotoCache(storage);
   assert.equal(edited.get('A'), undefined);
   assert.equal(edited.get('B'), 'https://upload.wikimedia.org/b.jpg');
@@ -210,12 +244,57 @@ test('search fallback only accepts a hit whose article title names the place', (
   assert.equal(amPickThumb({ thumbnail: { source: img } }, bean), img, 'summaries are already the right article');
 });
 
+test('batched lookups: up to 50 names per request, answers mapped back through normalized titles and redirects', () => {
+  const { amTitleUrl, amCommonsFileUrl, amPickBatch } = loadLogic();
+  const u = amTitleUrl(['Grand Canyon', 'Alamo Mission', 'Nope Nope']);
+  assert.ok(u.includes('pilimit=3') && u.endsWith('titles=' + encodeURIComponent('Grand Canyon|Alamo Mission|Nope Nope')));
+  assert.ok(amCommonsFileUrl(['A.jpg', 'B c.jpg']).endsWith('titles=' + encodeURIComponent('File:A.jpg|File:B c.jpg')));
+  const img = (n) => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/' + n + '.jpg/500px-' + n + '.jpg';
+  // Shape of a real batched response: normalization, a redirect, a page without a photo, a missing page.
+  const res = { query: {
+    normalized: [{ from: 'grand canyon', to: 'Grand canyon' }],
+    redirects: [{ from: 'Grand canyon', to: 'Grand Canyon' }, { from: 'Alamo Mission', to: 'Alamo Mission in San Antonio' }],
+    pages: {
+      1: { title: 'Grand Canyon', thumbnail: { source: img('GC') } },
+      2: { title: 'Alamo Mission in San Antonio', thumbnail: { source: img('Alamo') } },
+      3: { title: 'Chrysler Building' },
+      '-1': { title: 'Nope Nope', missing: '' },
+      4: { title: 'File:A.jpg', imageinfo: [{ thumburl: img('A') }] },
+      5: { title: 'Evil', thumbnail: { source: 'https://evil.example/x.jpg' } },
+    } } };
+  const out = amPickBatch(res, ['grand canyon', 'Alamo Mission', 'Chrysler Building', 'Nope Nope', 'File:A.jpg', 'Evil', 'Never Asked']);
+  assert.equal(out['grand canyon'], img('GC'));
+  assert.equal(out['Alamo Mission'], img('Alamo'));
+  assert.equal(out['Chrysler Building'], null);
+  assert.equal(out['Nope Nope'], null);
+  assert.equal(out['File:A.jpg'], img('A'));
+  assert.equal(out.Evil, null, 'only Wikimedia image hosts');
+  assert.equal(out['Never Asked'], null);
+  assert.deepEqual(Object.keys(amPickBatch(null, ['X'])), ['X']);
+});
+
+test('hand-picked Commons photos: file lookup URL, cache key, and reading imageinfo', () => {
+  const { amCommonsFileUrl, amPhotoKey, amPickThumb, amPhotoCredit } = loadLogic();
+  const u = amCommonsFileUrl('Chrysler Building - 05.jpg');
+  assert.ok(u.startsWith('https://commons.wikimedia.org/w/api.php?') && u.includes('origin=*') && u.includes('prop=imageinfo') && u.includes('iiurlwidth=500'));
+  assert.ok(u.endsWith('titles=File%3AChrysler%20Building%20-%2005.jpg'));
+  assert.equal(amPhotoKey({ wiki: 'Chrysler Building', photo: 'Chrysler Building - 05.jpg' }), 'File:Chrysler Building - 05.jpg');
+  assert.equal(amPhotoKey({ wiki: 'Grand Canyon' }), 'Grand Canyon');
+  const thumb = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Chrysler_Building_-_05.jpg/500px-Chrysler_Building_-_05.jpg';
+  const res = { query: { pages: { 123: { ns: 6, title: 'File:Chrysler Building - 05.jpg', imageinfo: [{ thumburl: thumb, url: 'https://upload.wikimedia.org/x.jpg' }] } } } };
+  assert.equal(amPickThumb(res), thumb);
+  assert.equal(amPhotoCredit(thumb), 'https://commons.wikimedia.org/wiki/File:Chrysler_Building_-_05.jpg');
+  assert.equal(amPickThumb({ query: { pages: { '-1': { ns: 6, title: 'File:Gone.jpg', missing: '' } } } }), null);
+});
+
 test('amPhotoCredit links a thumbnail to its file page (author and licence)', () => {
   const { amPhotoCredit } = loadLogic();
   assert.equal(amPhotoCredit('https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Grand_Canyon_view.jpg/330px-Grand_Canyon_view.jpg'),
     'https://commons.wikimedia.org/wiki/File:Grand_Canyon_view.jpg');
   assert.equal(amPhotoCredit('https://upload.wikimedia.org/wikipedia/en/thumb/1/12/Logo.png/250px-Logo.png'), 'https://en.wikipedia.org/wiki/File:Logo.png');
   assert.equal(amPhotoCredit('https://upload.wikimedia.org/wikipedia/commons/3/3f/Plain.jpg'), 'https://commons.wikimedia.org/wiki/File:Plain.jpg');
+  assert.equal(amPhotoCredit('https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Canyon_River_Tree_%28165872763%29.jpeg/500px-Canyon_River_Tree_%28165872763%29.jpeg?utm_source=en.wikipedia.org'),
+    'https://commons.wikimedia.org/wiki/File:Canyon_River_Tree_%28165872763%29.jpeg');
   assert.equal(amPhotoCredit('https://evil.example/wikipedia/commons/thumb/a/ab/X.jpg'), null);
   assert.equal(amPhotoCredit(null), null);
 });

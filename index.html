@@ -1575,7 +1575,9 @@ function makeStore(storage, key) {
 
 // ---- Iconic Americas: famous sights across the Americas (its own tab) ----
 // One short line per place; `wiki` is the English Wikipedia article the photo
-// comes from; `nyc` links a place that is also an NYC Explore spot.
+// comes from, unless `photo` names a hand-picked Wikimedia Commons file (for
+// articles without a free lead image); `nyc` links a place that is also an NYC
+// Explore spot.
 // ==AMERICAS-DATA-START==
 var AMERICAS = [
   {"id":"16th-street-baptist-church","name":"16th Street Baptist Church","country":"United States","region":"Alabama","near":"Birmingham","kind":"historic","vibes":["history"],"emoji":"⛪","blurb":"The Birmingham church bombed by the Ku Klux Klan in 1963, killing four girls.","wiki":"16th Street Baptist Church","lat":33.5165,"lng":-86.8149},
@@ -1611,7 +1613,7 @@ var AMERICAS = [
   {"id":"hot-springs-national-park","name":"Hot Springs National Park","country":"United States","region":"Arkansas","near":"Hot Springs","kind":"park","vibes":["history","romantic"],"emoji":"♨️","blurb":"Thermal springs and the restored early-1900s spas of Bathhouse Row.","wiki":"Hot Springs National Park","lat":34.5136,"lng":-93.0532},
   {"id":"little-rock-central-high-school","name":"Little Rock Central High School","country":"United States","region":"Arkansas","near":"Little Rock","kind":"historic","vibes":["history"],"emoji":"🏫","blurb":"The school desegregated by the Little Rock Nine under federal troop escort in 1957.","wiki":"Little Rock Central High School","lat":34.7369,"lng":-92.2983},
   {"id":"alcatraz-island","name":"Alcatraz Island","country":"United States","region":"California","near":"San Francisco","kind":"historic","vibes":["history","family"],"emoji":"🏝️","blurb":"Former federal prison on an island in San Francisco Bay that once held Al Capone.","wiki":"Alcatraz Island","lat":37.8267,"lng":-122.423},
-  {"id":"balboa-park","name":"Balboa Park","country":"United States","region":"California","near":"San Diego","kind":"park","vibes":["family","history","big-city"],"emoji":"🌴","blurb":"A 1,200-acre park of Spanish Revival buildings, museums and gardens in central San Diego.","wiki":"Balboa Park","lat":32.7341,"lng":-117.1446},
+  {"id":"balboa-park","name":"Balboa Park","country":"United States","region":"California","near":"San Diego","kind":"park","vibes":["family","history","big-city"],"emoji":"🌴","blurb":"A 1,200-acre park of Spanish Revival buildings, museums and gardens in central San Diego.","wiki":"Balboa Park","photo":"Balboa Park Botanical Building 01.jpg","lat":32.7341,"lng":-117.1446},
   {"id":"big-sur","name":"Big Sur","country":"United States","region":"California","near":"Monterey","kind":"wonder","vibes":["epic-nature","views","romantic"],"emoji":"🌊","blurb":"A rugged 90-mile stretch of coast where the Santa Lucia Mountains drop into the Pacific.","wiki":"Big Sur","lat":36.2704,"lng":-121.8081},
   {"id":"bixby-creek-bridge","name":"Bixby Creek Bridge","country":"United States","region":"California","near":"Monterey","kind":"bridge","vibes":["views","romantic"],"emoji":"🌉","blurb":"A 1932 concrete arch bridge on Highway 1, one of the most photographed bridges on the coast.","wiki":"Bixby Creek Bridge","lat":36.3715,"lng":-121.9017},
   {"id":"bodie","name":"Bodie","country":"United States","region":"California","near":"Bridgeport","kind":"historic","vibes":["history","adventure"],"emoji":"🏚️","blurb":"A gold-rush ghost town preserved in a state of arrested decay since the 1940s.","wiki":"Bodie, California","lat":38.2122,"lng":-119.0115},
@@ -1652,7 +1654,7 @@ var AMERICAS = [
   {"id":"san-francisco-cable-cars","name":"San Francisco Cable Cars","country":"United States","region":"California","near":"San Francisco","kind":"historic","vibes":["history","big-city","family"],"emoji":"🚋","blurb":"The world's last manually operated cable car system, climbing the city's steep hills since 1873.","wiki":"San Francisco cable car system","lat":37.7848,"lng":-122.4075},
   {"id":"san-francisco-chinatown","name":"San Francisco Chinatown","country":"United States","region":"California","near":"San Francisco","kind":"landmark","vibes":["big-city","history"],"emoji":"🏮","blurb":"The oldest Chinatown in North America, entered through the Dragon Gate on Grant Avenue.","wiki":"Chinatown, San Francisco","lat":37.7941,"lng":-122.4078},
   {"id":"santa-monica-pier","name":"Santa Monica Pier","country":"United States","region":"California","near":"Los Angeles","kind":"landmark","vibes":["beach","family"],"emoji":"🎡","blurb":"A 1909 pier with a solar-powered Ferris wheel that marks the western end of Route 66.","wiki":"Santa Monica Pier","lat":34.0094,"lng":-118.4973},
-  {"id":"seaworld-san-diego","name":"SeaWorld San Diego","country":"United States","region":"California","near":"San Diego","kind":"culture","vibes":["family"],"emoji":"🐬","blurb":"A marine theme park on Mission Bay with aquariums, animal shows and roller coasters.","wiki":"SeaWorld San Diego","lat":32.7648,"lng":-117.2266},
+  {"id":"seaworld-san-diego","name":"SeaWorld San Diego","country":"United States","region":"California","near":"San Diego","kind":"culture","vibes":["family"],"emoji":"🐬","blurb":"A marine theme park on Mission Bay with aquariums, animal shows and roller coasters.","wiki":"SeaWorld San Diego","photo":"Orca Tail - SeaWorld San Diego.jpg","lat":32.7648,"lng":-117.2266},
   {"id":"sequoia-national-park","name":"Sequoia National Park","country":"United States","region":"California","near":"Visalia","kind":"park","vibes":["epic-nature","adventure"],"emoji":"🌲","blurb":"Home of the General Sherman Tree, the largest living tree on Earth by volume.","wiki":"Sequoia National Park","lat":36.5816,"lng":-118.7511},
   {"id":"tcl-chinese-theatre","name":"TCL Chinese Theatre","country":"United States","region":"California","near":"Los Angeles","kind":"landmark","vibes":["big-city","history"],"emoji":"🎞️","blurb":"A 1927 movie palace whose forecourt holds the handprints and footprints of film stars.","wiki":"TCL Chinese Theatre","lat":34.1022,"lng":-118.3409},
   {"id":"transamerica-pyramid","name":"Transamerica Pyramid","country":"United States","region":"California","near":"San Francisco","kind":"landmark","vibes":["big-city"],"emoji":"🔺","blurb":"A 48-story pyramid-shaped skyscraper completed in 1972 that defines the city's skyline.","wiki":"Transamerica Pyramid","lat":37.7952,"lng":-122.4028},
@@ -1696,8 +1698,8 @@ var AMERICAS = [
   {"id":"jekyll-island","name":"Jekyll Island","country":"United States","region":"Georgia","near":"Brunswick","kind":"beach","vibes":["beach","history"],"emoji":"🪵","blurb":"A Golden Isles barrier island with a Gilded Age club and the bleached trees of Driftwood Beach.","wiki":"Jekyll Island","lat":31.064,"lng":-81.417},
   {"id":"martin-luther-king-jr-national-historical-park","name":"Martin Luther King Jr. National Historical Park","country":"United States","region":"Georgia","near":"Atlanta","kind":"historic","vibes":["history"],"emoji":"✊","blurb":"King's birth home, Ebenezer Baptist Church and his tomb in Atlanta's Sweet Auburn district.","wiki":"Martin Luther King Jr. National Historical Park","lat":33.755,"lng":-84.3725},
   {"id":"okefenokee-swamp","name":"Okefenokee Swamp","country":"United States","region":"Georgia","near":"Waycross","kind":"wonder","vibes":["epic-nature","adventure"],"emoji":"🐊","blurb":"North America's largest blackwater swamp, a peat-filled wetland full of alligators and cypress.","wiki":"Okefenokee Swamp","lat":30.7395,"lng":-82.1425},
-  {"id":"rock-city","name":"Rock City","country":"United States","region":"Georgia","near":"Chattanooga","kind":"culture","vibes":["views","family"],"emoji":"🪨","blurb":"Rock gardens atop Lookout Mountain, famous for barn-roof ads urging travellers to see seven states.","wiki":"Rock City","lat":34.9734,"lng":-85.3501},
-  {"id":"savannah-historic-district","name":"Savannah Historic District","country":"United States","region":"Georgia","near":"Savannah","kind":"historic","vibes":["history","romantic"],"emoji":"🌳","blurb":"Savannah's 1733 grid of 22 oak-shaded squares draped in Spanish moss.","wiki":"Savannah Historic District","lat":32.0765,"lng":-81.0912},
+  {"id":"rock-city","name":"Rock City","country":"United States","region":"Georgia","near":"Chattanooga","kind":"culture","vibes":["views","family"],"emoji":"🪨","blurb":"Rock gardens atop Lookout Mountain, famous for barn-roof ads urging travellers to see seven states.","wiki":"Rock City","photo":"Rock City, Chattanooga, Tennessee 1.JPG","lat":34.9734,"lng":-85.3501},
+  {"id":"savannah-historic-district","name":"Savannah Historic District","country":"United States","region":"Georgia","near":"Savannah","kind":"historic","vibes":["history","romantic"],"emoji":"🌳","blurb":"Savannah's 1733 grid of 22 oak-shaded squares draped in Spanish moss.","wiki":"Savannah Historic District","photo":"Savannah, GA - Historic District (3).jpg","lat":32.0765,"lng":-81.0912},
   {"id":"stone-mountain","name":"Stone Mountain","country":"United States","region":"Georgia","near":"Atlanta","kind":"mountain","vibes":["views","family"],"emoji":"⛰️","blurb":"A quartz monzonite dome rising 825 feet above the plain, with a summit skyride.","wiki":"Stone Mountain","lat":33.8053,"lng":-84.1455},
   {"id":"world-of-coca-cola","name":"World of Coca-Cola","country":"United States","region":"Georgia","near":"Atlanta","kind":"culture","vibes":["family","big-city"],"emoji":"🥤","blurb":"Coca-Cola's Atlanta museum, with the vault of the secret formula and a global tasting room.","wiki":"World of Coca-Cola","lat":33.7626,"lng":-84.3927},
   {"id":"banzai-pipeline","name":"Banzai Pipeline","country":"United States","region":"Hawaii","near":"Haleiwa","kind":"beach","vibes":["beach","adventure"],"emoji":"🌊","blurb":"A surf break on Oahu's North Shore famous for its giant hollow winter waves.","wiki":"Banzai Pipeline","lat":21.665,"lng":-158.053},
@@ -1707,9 +1709,9 @@ var AMERICAS = [
   {"id":"hawaii-volcanoes-national-park","name":"Hawaii Volcanoes National Park","country":"United States","region":"Hawaii","near":"Hilo","kind":"park","vibes":["epic-nature","adventure"],"emoji":"🌋","blurb":"Two of the world's most active volcanoes, Kīlauea and Mauna Loa, on Hawaiʻi Island.","wiki":"Hawaiʻi Volcanoes National Park","lat":19.4294,"lng":-155.2564},
   {"id":"iolani-palace","name":"Iolani Palace","country":"United States","region":"Hawaii","near":"Honolulu","kind":"historic","vibes":["history"],"emoji":"👑","blurb":"The only royal palace in the United States, home of Hawaii's last monarchs.","wiki":"ʻIolani Palace","lat":21.3068,"lng":-157.859},
   {"id":"mauna-kea","name":"Mauna Kea","country":"United States","region":"Hawaii","near":"Hilo","kind":"mountain","vibes":["epic-nature","views","adventure"],"emoji":"🔭","blurb":"A 13,803-foot dormant volcano topped by observatories, tallest on Earth measured from its base.","wiki":"Mauna Kea","lat":19.8207,"lng":-155.4681},
-  {"id":"na-pali-coast","name":"Nā Pali Coast","country":"United States","region":"Hawaii","near":"Hanalei","kind":"park","vibes":["epic-nature","adventure","views"],"emoji":"🏝️","blurb":"Fluted green sea cliffs rising 4,000 feet along Kauai's north shore, reached by boat or trail.","wiki":"Nā Pali Coast State Wilderness Park","lat":22.175,"lng":-159.644},
+  {"id":"na-pali-coast","name":"Nā Pali Coast","country":"United States","region":"Hawaii","near":"Hanalei","kind":"park","vibes":["epic-nature","adventure","views"],"emoji":"🏝️","blurb":"Fluted green sea cliffs rising 4,000 feet along Kauai's north shore, reached by boat or trail.","wiki":"Nā Pali Coast State Park","lat":22.175,"lng":-159.644},
   {"id":"pearl-harbor-national-memorial","name":"Pearl Harbor National Memorial","country":"United States","region":"Hawaii","near":"Honolulu","kind":"monument","vibes":["history"],"emoji":"⚓","blurb":"The USS Arizona Memorial spans the sunken battleship where 1,177 crew died on December 7, 1941.","wiki":"USS Arizona Memorial","lat":21.3649,"lng":-157.95},
-  {"id":"polynesian-cultural-center","name":"Polynesian Cultural Center","country":"United States","region":"Hawaii","near":"Laie","kind":"culture","vibes":["family","history"],"emoji":"🌺","blurb":"A living museum on Oahu presenting the cultures of six Polynesian island nations.","wiki":"Polynesian Cultural Center","lat":21.639,"lng":-157.92},
+  {"id":"polynesian-cultural-center","name":"Polynesian Cultural Center","country":"United States","region":"Hawaii","near":"Laie","kind":"culture","vibes":["family","history"],"emoji":"🌺","blurb":"A living museum on Oahu presenting the cultures of six Polynesian island nations.","wiki":"Polynesian Cultural Center","photo":"Polynesian Cultural Center - Canoe Pageant (8328364423).jpg","lat":21.639,"lng":-157.92},
   {"id":"road-to-hana","name":"Road to Hana","country":"United States","region":"Hawaii","near":"Kahului","kind":"landmark","vibes":["epic-nature","adventure","romantic"],"emoji":"🛣️","blurb":"A 64-mile Maui highway of 600 curves and 59 bridges past waterfalls and rainforest.","wiki":"Hāna Highway","lat":20.858,"lng":-156.145},
   {"id":"waikiki","name":"Waikiki","country":"United States","region":"Hawaii","near":"Honolulu","kind":"beach","vibes":["beach","big-city","family"],"emoji":"🏄","blurb":"Honolulu's beachfront district, the birthplace of modern surfing, backed by Diamond Head.","wiki":"Waikiki","lat":21.2793,"lng":-157.8292},
   {"id":"waimea-canyon","name":"Waimea Canyon","country":"United States","region":"Hawaii","near":"Waimea","kind":"park","vibes":["epic-nature","views"],"emoji":"🏞️","blurb":"A 10-mile-long, 3,000-foot-deep canyon on Kauai, nicknamed the Grand Canyon of the Pacific.","wiki":"Waimea Canyon State Park","lat":22.0717,"lng":-159.6614},
@@ -1781,16 +1783,16 @@ var AMERICAS = [
   {"id":"elvis-presley-birthplace","name":"Elvis Presley Birthplace","country":"United States","region":"Mississippi","near":"Tupelo","kind":"historic","vibes":["history"],"emoji":"🎸","blurb":"The two-room Tupelo house where Elvis Presley was born in 1935.","wiki":"Elvis Presley Birthplace","lat":34.2589,"lng":-88.689},
   {"id":"natchez-trace-parkway","name":"Natchez Trace Parkway","country":"United States","region":"Mississippi","near":"Tupelo","kind":"park","vibes":["views","history"],"emoji":"🛣️","blurb":"A 444-mile scenic road following an ancient trail from Natchez to Nashville.","wiki":"Natchez Trace Parkway","lat":34.3255,"lng":-88.7319},
   {"id":"vicksburg-national-military-park","name":"Vicksburg National Military Park","country":"United States","region":"Mississippi","near":"Vicksburg","kind":"historic","vibes":["history"],"emoji":"🎖️","blurb":"Battlefield of the 1863 siege that gave the Union control of the Mississippi River.","wiki":"Vicksburg National Military Park","lat":32.3446,"lng":-90.8508},
-  {"id":"city-museum","name":"City Museum","country":"United States","region":"Missouri","near":"St. Louis","kind":"culture","vibes":["family","adventure"],"emoji":"🛝","blurb":"A former shoe factory turned into a giant climbable playground built from salvaged objects.","wiki":"City Museum","lat":38.6337,"lng":-90.2006},
+  {"id":"city-museum","name":"City Museum","country":"United States","region":"Missouri","near":"St. Louis","kind":"culture","vibes":["family","adventure"],"emoji":"🛝","blurb":"A former shoe factory turned into a giant climbable playground built from salvaged objects.","wiki":"City Museum","photo":"City Museum, St. Louis (8133090734).jpg","lat":38.6337,"lng":-90.2006},
   {"id":"gateway-arch","name":"Gateway Arch","country":"United States","region":"Missouri","near":"St. Louis","kind":"monument","vibes":["big-city","views","history"],"emoji":"🌈","blurb":"A 630-foot stainless-steel arch on the Mississippi, the tallest monument in the U.S.","wiki":"Gateway Arch","lat":38.6247,"lng":-90.1848},
   {"id":"national-wwi-museum-and-memorial","name":"National WWI Museum and Memorial","country":"United States","region":"Missouri","near":"Kansas City","kind":"monument","vibes":["history","views","big-city"],"emoji":"🎖️","blurb":"America's official World War I museum beneath the 217-foot Liberty Memorial tower.","wiki":"National World War I Museum and Memorial","lat":39.0806,"lng":-94.586},
-  {"id":"silver-dollar-city","name":"Silver Dollar City","country":"United States","region":"Missouri","near":"Branson","kind":"culture","vibes":["family","adventure"],"emoji":"🎢","blurb":"An 1880s-themed Ozark Mountains amusement park with craftspeople and roller coasters.","wiki":"Silver Dollar City","lat":36.6683,"lng":-93.3388},
+  {"id":"silver-dollar-city","name":"Silver Dollar City","country":"United States","region":"Missouri","near":"Branson","kind":"culture","vibes":["family","adventure"],"emoji":"🎢","blurb":"An 1880s-themed Ozark Mountains amusement park with craftspeople and roller coasters.","wiki":"Silver Dollar City","photo":"Silver Dollar City (22854131313).jpg","lat":36.6683,"lng":-93.3388},
   {"id":"glacier-national-park","name":"Glacier National Park","country":"United States","region":"Montana","near":"West Glacier","kind":"park","vibes":["epic-nature","adventure","views"],"emoji":"🏔️","blurb":"Glacier-carved peaks, turquoise lakes and over 700 miles of trails in the northern Rockies.","wiki":"Glacier National Park (U.S.)","lat":48.7596,"lng":-113.787},
   {"id":"going-to-the-sun-road","name":"Going-to-the-Sun Road","country":"United States","region":"Montana","near":"West Glacier","kind":"landmark","vibes":["views","adventure"],"emoji":"🛣️","blurb":"A 50-mile mountain road across Glacier National Park that crests the Continental Divide.","wiki":"Going-to-the-Sun Road","lat":48.6966,"lng":-113.7182},
   {"id":"little-bighorn-battlefield-national-monument","name":"Little Bighorn Battlefield National Monument","country":"United States","region":"Montana","near":"Billings","kind":"monument","vibes":["history"],"emoji":"🪶","blurb":"Site of the 1876 battle where Lakota, Cheyenne and Arapaho warriors defeated Custer's 7th Cavalry.","wiki":"Little Bighorn Battlefield National Monument","lat":45.57,"lng":-107.428},
   {"id":"carhenge","name":"Carhenge","country":"United States","region":"Nebraska","near":"Alliance","kind":"landmark","vibes":["family"],"emoji":"🚗","blurb":"A replica of Stonehenge made from 39 grey-painted vintage cars on the Nebraska plains.","wiki":"Carhenge","lat":42.1422,"lng":-102.858},
   {"id":"chimney-rock","name":"Chimney Rock","country":"United States","region":"Nebraska","near":"Bayard","kind":"historic","vibes":["history","views"],"emoji":"🪨","blurb":"A 300-foot rock spire that guided pioneers on the Oregon, California and Mormon trails.","wiki":"Chimney Rock National Historic Site","lat":41.7036,"lng":-103.3483},
-  {"id":"henry-doorly-zoo","name":"Henry Doorly Zoo","country":"United States","region":"Nebraska","near":"Omaha","kind":"culture","vibes":["family"],"emoji":"🦍","blurb":"Omaha zoo with the Desert Dome geodesic dome and an indoor rainforest, the Lied Jungle.","wiki":"Omaha's Henry Doorly Zoo and Aquarium","lat":41.2257,"lng":-95.9284},
+  {"id":"henry-doorly-zoo","name":"Henry Doorly Zoo","country":"United States","region":"Nebraska","near":"Omaha","kind":"culture","vibes":["family"],"emoji":"🦍","blurb":"Omaha zoo with the Desert Dome geodesic dome and an indoor rainforest, the Lied Jungle.","wiki":"Omaha's Henry Doorly Zoo and Aquarium","photo":"Henry Doorly Zoo, Omaha, Nebraska, USA-20Oct2011.jpg","lat":41.2257,"lng":-95.9284},
   {"id":"scotts-bluff-national-monument","name":"Scotts Bluff National Monument","country":"United States","region":"Nebraska","near":"Gering","kind":"monument","vibes":["history","views"],"emoji":"🏞️","blurb":"An 800-foot bluff on the Oregon Trail with a summit road and preserved wagon ruts.","wiki":"Scotts Bluff National Monument","lat":41.8287,"lng":-103.7073},
   {"id":"fountains-of-bellagio","name":"Fountains of Bellagio","country":"United States","region":"Nevada","near":"Las Vegas","kind":"culture","vibes":["romantic","big-city","family"],"emoji":"⛲","blurb":"Choreographed water jets that dance to music across an eight-acre lake in front of the Bellagio.","wiki":"Fountains of Bellagio","lat":36.1126,"lng":-115.174},
   {"id":"fremont-street-experience","name":"Fremont Street Experience","country":"United States","region":"Nevada","near":"Las Vegas","kind":"landmark","vibes":["big-city","history"],"emoji":"💡","blurb":"Downtown Las Vegas's original casino street, covered by a giant LED canopy screen.","wiki":"Fremont Street Experience","lat":36.1707,"lng":-115.144},
@@ -1823,7 +1825,7 @@ var AMERICAS = [
   {"id":"american-museum-of-natural-history","name":"American Museum of Natural History","country":"United States","region":"New York","near":"New York City","kind":"culture","vibes":["family","big-city"],"emoji":"🦕","blurb":"Natural history museum known for its dinosaur halls, blue whale model and planetarium.","wiki":"American Museum of Natural History","lat":40.7813,"lng":-73.974,"nyc":"american-museum-of-natural-history"},
   {"id":"brooklyn-bridge","name":"Brooklyn Bridge","country":"United States","region":"New York","near":"New York City","kind":"bridge","vibes":["big-city","views","history"],"emoji":"🌉","blurb":"Stone-towered suspension bridge over the East River, opened in 1883.","wiki":"Brooklyn Bridge","lat":40.7061,"lng":-73.9969,"nyc":"brooklyn-bridge"},
   {"id":"central-park","name":"Central Park","country":"United States","region":"New York","near":"New York City","kind":"park","vibes":["big-city","romantic","family"],"emoji":"🌳","blurb":"843-acre urban park designed by Olmsted and Vaux, running 51 blocks through Manhattan.","wiki":"Central Park","lat":40.7829,"lng":-73.9654,"nyc":"central-park"},
-  {"id":"chrysler-building","name":"Chrysler Building","country":"United States","region":"New York","near":"New York City","kind":"landmark","vibes":["big-city","history"],"emoji":"🏙️","blurb":"Art Deco skyscraper of 1930 crowned by a terraced stainless-steel spire.","wiki":"Chrysler Building","lat":40.7516,"lng":-73.9755,"nyc":"chrysler-building"},
+  {"id":"chrysler-building","name":"Chrysler Building","country":"United States","region":"New York","near":"New York City","kind":"landmark","vibes":["big-city","history"],"emoji":"🏙️","blurb":"Art Deco skyscraper of 1930 crowned by a terraced stainless-steel spire.","wiki":"Chrysler Building","photo":"Chrysler Building - 05.jpg","lat":40.7516,"lng":-73.9755,"nyc":"chrysler-building"},
   {"id":"coney-island","name":"Coney Island","country":"United States","region":"New York","near":"New York City","kind":"beach","vibes":["beach","family"],"emoji":"🎡","blurb":"Brooklyn seaside resort with a boardwalk, the Wonder Wheel and the Cyclone roller coaster.","wiki":"Coney Island","lat":40.5741,"lng":-73.9786,"nyc":"coney-island-boardwalk"},
   {"id":"ellis-island","name":"Ellis Island","country":"United States","region":"New York","near":"New York City","kind":"historic","vibes":["history","family"],"emoji":"⛴️","blurb":"Immigration station that processed some 12 million arrivals from 1892 to 1954, now a museum.","wiki":"Ellis Island","lat":40.6995,"lng":-74.0396},
   {"id":"empire-state-building","name":"Empire State Building","country":"United States","region":"New York","near":"New York City","kind":"landmark","vibes":["big-city","views","romantic"],"emoji":"🏙️","blurb":"102-storey Art Deco skyscraper completed in 1931, with observation decks on floors 86 and 102.","wiki":"Empire State Building","lat":40.7484,"lng":-73.9857,"nyc":"empire-state-building"},
@@ -1859,7 +1861,7 @@ var AMERICAS = [
   {"id":"hocking-hills-state-park","name":"Hocking Hills State Park","country":"United States","region":"Ohio","near":"Logan","kind":"park","vibes":["epic-nature","adventure"],"emoji":"🪨","blurb":"Sandstone gorges, recess caves and waterfalls, including the famous Old Man's Cave.","wiki":"Hocking Hills State Park","lat":39.4351,"lng":-82.54},
   {"id":"kings-island","name":"Kings Island","country":"United States","region":"Ohio","near":"Cincinnati","kind":"culture","vibes":["family","adventure"],"emoji":"🎢","blurb":"Large amusement park near Cincinnati with a one-third-scale Eiffel Tower and record-setting coasters.","wiki":"Kings Island","lat":39.3443,"lng":-84.2687},
   {"id":"national-museum-of-the-us-air-force","name":"National Museum of the U.S. Air Force","country":"United States","region":"Ohio","near":"Dayton","kind":"culture","vibes":["history","family"],"emoji":"✈️","blurb":"The world's largest military aviation museum, with more than 350 aircraft and missiles.","wiki":"National Museum of the United States Air Force","lat":39.7807,"lng":-84.1094},
-  {"id":"pro-football-hall-of-fame","name":"Pro Football Hall of Fame","country":"United States","region":"Ohio","near":"Canton","kind":"culture","vibes":["history","family"],"emoji":"🏈","blurb":"Museum in Canton, where the NFL was founded, honouring the sport's greatest players.","wiki":"Pro Football Hall of Fame","lat":40.8209,"lng":-81.3983},
+  {"id":"pro-football-hall-of-fame","name":"Pro Football Hall of Fame","country":"United States","region":"Ohio","near":"Canton","kind":"culture","vibes":["history","family"],"emoji":"🏈","blurb":"Museum in Canton, where the NFL was founded, honouring the sport's greatest players.","wiki":"Pro Football Hall of Fame","photo":"Pro Football Hall of Fame (23945852607).jpg","lat":40.8209,"lng":-81.3983},
   {"id":"rock-and-roll-hall-of-fame","name":"Rock & Roll Hall of Fame","country":"United States","region":"Ohio","near":"Cleveland","kind":"culture","vibes":["big-city","history","family"],"emoji":"🎸","blurb":"I. M. Pei's glass pyramid on Lake Erie housing the museum of rock music history.","wiki":"Rock and Roll Hall of Fame","lat":41.5085,"lng":-81.6954},
   {"id":"serpent-mound","name":"Serpent Mound","country":"United States","region":"Ohio","near":"Peebles","kind":"historic","vibes":["history"],"emoji":"🐍","blurb":"A 1,348-foot prehistoric earthwork shaped like an uncoiling serpent, the largest of its kind.","wiki":"Serpent Mound","lat":39.0253,"lng":-83.4303},
   {"id":"national-cowboy-and-western-heritage-museum","name":"National Cowboy & Western Heritage Museum","country":"United States","region":"Oklahoma","near":"Oklahoma City","kind":"culture","vibes":["history","family"],"emoji":"🤠","blurb":"A large museum of Western art and cowboy history, with a re-created frontier town.","wiki":"National Cowboy & Western Heritage Museum","lat":35.5355,"lng":-97.4835},
@@ -1883,7 +1885,7 @@ var AMERICAS = [
   {"id":"fort-sumter","name":"Fort Sumter","country":"United States","region":"South Carolina","near":"Charleston","kind":"historic","vibes":["history"],"emoji":"💥","blurb":"The island fort in Charleston Harbor where the first shots of the Civil War were fired in 1861.","wiki":"Fort Sumter","lat":32.7523,"lng":-79.8747},
   {"id":"hilton-head-island","name":"Hilton Head Island","country":"United States","region":"South Carolina","near":"Savannah","kind":"beach","vibes":["beach","family"],"emoji":"⛳","blurb":"A Lowcountry resort island known for golf, bike paths and the Harbour Town Lighthouse.","wiki":"Hilton Head Island, South Carolina","lat":32.2163,"lng":-80.7526},
   {"id":"myrtle-beach","name":"Myrtle Beach","country":"United States","region":"South Carolina","near":"Myrtle Beach","kind":"beach","vibes":["beach","family"],"emoji":"🏖️","blurb":"The centre of the 60-mile Grand Strand of beaches, with a boardwalk and SkyWheel.","wiki":"Myrtle Beach, South Carolina","lat":33.6891,"lng":-78.8867},
-  {"id":"rainbow-row","name":"Rainbow Row","country":"United States","region":"South Carolina","near":"Charleston","kind":"landmark","vibes":["history","romantic"],"emoji":"🌈","blurb":"A row of 13 pastel-painted Georgian houses on Charleston's East Bay Street.","wiki":"Rainbow Row","lat":32.7765,"lng":-79.9272},
+  {"id":"rainbow-row","name":"Rainbow Row","country":"United States","region":"South Carolina","near":"Charleston","kind":"landmark","vibes":["history","romantic"],"emoji":"🌈","blurb":"A row of 13 pastel-painted Georgian houses on Charleston's East Bay Street.","wiki":"Rainbow Row","photo":"Rainbow Row from northern end.jpg","lat":32.7765,"lng":-79.9272},
   {"id":"badlands-national-park","name":"Badlands National Park","country":"United States","region":"South Dakota","near":"Wall","kind":"park","vibes":["epic-nature","views","adventure"],"emoji":"🏜️","blurb":"Eroded, striped buttes and spires over mixed-grass prairie, rich in fossil beds.","wiki":"Badlands National Park","lat":43.7493,"lng":-101.9415},
   {"id":"corn-palace","name":"Corn Palace","country":"United States","region":"South Dakota","near":"Mitchell","kind":"landmark","vibes":["family"],"emoji":"🌽","blurb":"A Moorish-style arena whose exterior murals are remade each year from corn and grain.","wiki":"Corn Palace","lat":43.7142,"lng":-98.0262},
   {"id":"crazy-horse-memorial","name":"Crazy Horse Memorial","country":"United States","region":"South Dakota","near":"Custer","kind":"monument","vibes":["history","views"],"emoji":"🐎","blurb":"An unfinished mountain carving of the Lakota leader Crazy Horse, begun in 1948.","wiki":"Crazy Horse Memorial","lat":43.8367,"lng":-103.6239},
@@ -1894,7 +1896,7 @@ var AMERICAS = [
   {"id":"wind-cave-national-park","name":"Wind Cave National Park","country":"United States","region":"South Dakota","near":"Hot Springs","kind":"park","vibes":["epic-nature","adventure"],"emoji":"🦇","blurb":"One of the longest caves in the world, known for rare boxwork formations, under bison prairie.","wiki":"Wind Cave National Park","lat":43.556,"lng":-103.4786},
   {"id":"beale-street","name":"Beale Street","country":"United States","region":"Tennessee","near":"Memphis","kind":"landmark","vibes":["big-city","history"],"emoji":"🎷","blurb":"The Memphis street of neon-lit blues clubs where W. C. Handy and B.B. King made their names.","wiki":"Beale Street","lat":35.1393,"lng":-90.0517},
   {"id":"country-music-hall-of-fame-and-museum","name":"Country Music Hall of Fame and Museum","country":"United States","region":"Tennessee","near":"Nashville","kind":"culture","vibes":["history","big-city"],"emoji":"🎻","blurb":"Nashville's museum of country music history, holding Elvis's gold Cadillac and stars' instruments.","wiki":"Country Music Hall of Fame and Museum","lat":36.1582,"lng":-86.776},
-  {"id":"dollywood","name":"Dollywood","country":"United States","region":"Tennessee","near":"Pigeon Forge","kind":"culture","vibes":["family"],"emoji":"🎡","blurb":"Dolly Parton's Smoky Mountain theme park, known for wooden coasters and Appalachian crafts.","wiki":"Dollywood","lat":35.7955,"lng":-83.5306},
+  {"id":"dollywood","name":"Dollywood","country":"United States","region":"Tennessee","near":"Pigeon Forge","kind":"culture","vibes":["family"],"emoji":"🎡","blurb":"Dolly Parton's Smoky Mountain theme park, known for wooden coasters and Appalachian crafts.","wiki":"Dollywood","photo":"Entrance Dollywood Pigeon Forge TN December 2023 02.jpg","lat":35.7955,"lng":-83.5306},
   {"id":"graceland","name":"Graceland","country":"United States","region":"Tennessee","near":"Memphis","kind":"historic","vibes":["history","family"],"emoji":"🎸","blurb":"Elvis Presley's Memphis mansion and resting place, the second most-visited home in the US.","wiki":"Graceland","lat":35.0477,"lng":-90.026},
   {"id":"grand-ole-opry","name":"Grand Ole Opry","country":"United States","region":"Tennessee","near":"Nashville","kind":"culture","vibes":["history","family"],"emoji":"🤠","blurb":"The long-running country music radio show and its Opry House stage, broadcasting since 1925.","wiki":"Grand Ole Opry","lat":36.2068,"lng":-86.6921},
   {"id":"great-smoky-mountains-national-park","name":"Great Smoky Mountains National Park","country":"United States","region":"Tennessee","near":"Gatlinburg","kind":"park","vibes":["epic-nature","views","adventure"],"emoji":"⛰️","blurb":"America's most-visited national park, named for the blue haze over its Appalachian ridges.","wiki":"Great Smoky Mountains National Park","lat":35.6855,"lng":-83.5367},
@@ -2004,15 +2006,15 @@ var AMERICAS = [
   {"id":"haida-gwaii","name":"Haida Gwaii","country":"Canada","region":"British Columbia","near":"Prince Rupert","kind":"park","vibes":["epic-nature","history","adventure"],"emoji":"🪶","blurb":"A remote archipelago, homeland of the Haida, with standing totem poles at the UNESCO site SGang Gwaay.","wiki":"Haida Gwaii","lat":53.25,"lng":-132},
   {"id":"lions-gate-bridge","name":"Lions Gate Bridge","country":"Canada","region":"British Columbia","near":"Vancouver","kind":"bridge","vibes":["views","big-city"],"emoji":"🌉","blurb":"A 1938 green suspension bridge spanning Burrard Inlet from Stanley Park to the North Shore.","wiki":"Lions Gate Bridge","lat":49.315,"lng":-123.1386},
   {"id":"mount-robson","name":"Mount Robson","country":"Canada","region":"British Columbia","near":"Valemount","kind":"mountain","vibes":["epic-nature","adventure","views"],"emoji":"🏔️","blurb":"At 3,954 m, the highest peak in the Canadian Rockies, rising above the Berg Lake Trail.","wiki":"Mount Robson","lat":53.1105,"lng":-119.1563},
-  {"id":"museum-of-anthropology-at-ubc","name":"Museum of Anthropology at UBC","country":"Canada","region":"British Columbia","near":"Vancouver","kind":"culture","vibes":["history"],"emoji":"🪵","blurb":"Arthur Erickson's concrete-and-glass museum holding a renowned collection of Northwest Coast totem poles.","wiki":"Museum of Anthropology at the University of British Columbia","lat":49.2694,"lng":-123.2595},
+  {"id":"museum-of-anthropology-at-ubc","name":"Museum of Anthropology at UBC","country":"Canada","region":"British Columbia","near":"Vancouver","kind":"culture","vibes":["history"],"emoji":"🪵","blurb":"Arthur Erickson's concrete-and-glass museum holding a renowned collection of Northwest Coast totem poles.","wiki":"Museum of Anthropology at UBC","lat":49.2694,"lng":-123.2595},
   {"id":"pacific-rim-national-park-reserve","name":"Pacific Rim National Park Reserve","country":"Canada","region":"British Columbia","near":"Tofino","kind":"park","vibes":["beach","epic-nature","adventure"],"emoji":"🏄","blurb":"Surf beaches, temperate rainforest and the West Coast Trail on Vancouver Island's Pacific shore.","wiki":"Pacific Rim National Park Reserve","lat":49.045,"lng":-125.72},
   {"id":"stanley-park","name":"Stanley Park","country":"Canada","region":"British Columbia","near":"Vancouver","kind":"park","vibes":["epic-nature","big-city","family"],"emoji":"🌲","blurb":"A 400-hectare rainforest park beside downtown Vancouver, ringed by the seawall and dotted with totem poles.","wiki":"Stanley Park","lat":49.3017,"lng":-123.1417},
-  {"id":"whistler-blackcomb","name":"Whistler Blackcomb","country":"Canada","region":"British Columbia","near":"Whistler","kind":"mountain","vibes":["adventure","views"],"emoji":"⛷️","blurb":"North America's largest ski resort and a 2010 Winter Olympics venue, linked by the Peak 2 Peak Gondola.","wiki":"Whistler Blackcomb","lat":50.115,"lng":-122.9486},
+  {"id":"whistler-blackcomb","name":"Whistler Blackcomb","country":"Canada","region":"British Columbia","near":"Whistler","kind":"mountain","vibes":["adventure","views"],"emoji":"⛷️","blurb":"North America's largest ski resort and a 2010 Winter Olympics venue, linked by the Peak 2 Peak Gondola.","wiki":"Whistler Blackcomb","photo":"Whistler Panorama 2.jpg","lat":50.115,"lng":-122.9486},
   {"id":"yoho-national-park","name":"Yoho National Park","country":"Canada","region":"British Columbia","near":"Field","kind":"park","vibes":["epic-nature","adventure","views"],"emoji":"🏞️","blurb":"A Rockies park of Emerald Lake, Takakkaw Falls and the Burgess Shale fossil beds.","wiki":"Yoho National Park","lat":51.396,"lng":-116.49},
   {"id":"canadian-museum-for-human-rights","name":"Canadian Museum for Human Rights","country":"Canada","region":"Manitoba","near":"Winnipeg","kind":"culture","vibes":["history","views"],"emoji":"🕊️","blurb":"A national museum opened in 2014, topped by the glass Tower of Hope above Winnipeg.","wiki":"Canadian Museum for Human Rights","lat":49.8908,"lng":-97.1305},
   {"id":"churchill-polar-bears","name":"Churchill Polar Bears","country":"Canada","region":"Manitoba","near":"Churchill","kind":"wonder","vibes":["epic-nature","adventure"],"emoji":"🐻‍❄️","blurb":"Each autumn polar bears gather on Hudson Bay near Churchill, viewed from tundra buggies.","wiki":"Churchill, Manitoba","lat":58.7684,"lng":-94.165},
   {"id":"riding-mountain-national-park","name":"Riding Mountain National Park","country":"Canada","region":"Manitoba","near":"Wasagaming","kind":"park","vibes":["epic-nature","family"],"emoji":"🦬","blurb":"A forested escarpment rising above the prairie, home to a bison herd, moose and Clear Lake.","wiki":"Riding Mountain National Park","lat":50.656,"lng":-99.97},
-  {"id":"the-forks","name":"The Forks","country":"Canada","region":"Manitoba","near":"Winnipeg","kind":"historic","vibes":["history","family","big-city"],"emoji":"🍁","blurb":"The confluence of the Red and Assiniboine rivers, a meeting place for 6,000 years and now a public market.","wiki":"The Forks (Winnipeg)","lat":49.8872,"lng":-97.131},
+  {"id":"the-forks","name":"The Forks","country":"Canada","region":"Manitoba","near":"Winnipeg","kind":"historic","vibes":["history","family","big-city"],"emoji":"🍁","blurb":"The confluence of the Red and Assiniboine rivers, a meeting place for 6,000 years and now a public market.","wiki":"The Forks, Winnipeg","lat":49.8872,"lng":-97.131},
   {"id":"bay-of-fundy","name":"Bay of Fundy","country":"Canada","region":"New Brunswick","near":"Alma","kind":"wonder","vibes":["epic-nature","adventure"],"emoji":"🌊","blurb":"A bay between New Brunswick and Nova Scotia with the highest tides in the world, up to 16 m.","wiki":"Bay of Fundy","lat":45.598,"lng":-64.947},
   {"id":"hopewell-rocks","name":"Hopewell Rocks","country":"Canada","region":"New Brunswick","near":"Moncton","kind":"wonder","vibes":["epic-nature","family"],"emoji":"🪨","blurb":"Tide-carved flowerpot sea stacks that can be walked around at low tide and kayaked at high tide.","wiki":"Hopewell Rocks","lat":45.823,"lng":-64.577},
   {"id":"reversing-falls","name":"Reversing Falls","country":"Canada","region":"New Brunswick","near":"Saint John","kind":"wonder","vibes":["epic-nature"],"emoji":"🔄","blurb":"Rapids in a gorge of the Saint John River that reverse direction as Fundy tides rise and fall.","wiki":"Reversing Falls","lat":45.26,"lng":-66.088},
@@ -2041,7 +2043,7 @@ var AMERICAS = [
   {"id":"royal-ontario-museum","name":"Royal Ontario Museum","country":"Canada","region":"Ontario","near":"Toronto","kind":"culture","vibes":["family","history","big-city"],"emoji":"🏺","blurb":"Canada's largest museum of world culture and natural history, known for its angular Crystal extension.","wiki":"Royal Ontario Museum","lat":43.6677,"lng":-79.3948},
   {"id":"thousand-islands","name":"Thousand Islands","country":"Canada","region":"Ontario","near":"Gananoque","kind":"wonder","vibes":["epic-nature","romantic","views"],"emoji":"🏝️","blurb":"An archipelago of 1,864 islands in the St. Lawrence River straddling the Canada-US border.","wiki":"Thousand Islands","lat":44.33,"lng":-76.05},
   {"id":"confederation-bridge","name":"Confederation Bridge","country":"Canada","region":"Prince Edward Island","near":"Borden-Carleton","kind":"bridge","vibes":["views"],"emoji":"🌉","blurb":"A 12.9 km bridge across the Northumberland Strait, the longest in the world over ice-covered water.","wiki":"Confederation Bridge","lat":46.205,"lng":-63.755},
-  {"id":"green-gables","name":"Green Gables","country":"Canada","region":"Prince Edward Island","near":"Cavendish","kind":"historic","vibes":["history","family","romantic"],"emoji":"🏡","blurb":"The 19th-century farmhouse that inspired Lucy Maud Montgomery's novel Anne of Green Gables.","wiki":"Green Gables","lat":46.489,"lng":-63.383},
+  {"id":"green-gables","name":"Green Gables","country":"Canada","region":"Prince Edward Island","near":"Cavendish","kind":"historic","vibes":["history","family","romantic"],"emoji":"🏡","blurb":"The 19th-century farmhouse that inspired Lucy Maud Montgomery's novel Anne of Green Gables.","wiki":"Green Gables","photo":"Green Gables House backyard.jpg","lat":46.489,"lng":-63.383},
   {"id":"prince-edward-island-national-park","name":"Prince Edward Island National Park","country":"Canada","region":"Prince Edward Island","near":"Cavendish","kind":"park","vibes":["beach","family","epic-nature"],"emoji":"🏖️","blurb":"Red sandstone cliffs, dunes and warm-water beaches along PEI's north shore.","wiki":"Prince Edward Island National Park","lat":46.5,"lng":-63.415},
   {"id":"basilica-of-sainte-anne-de-beaupre","name":"Basilica of Sainte-Anne-de-Beaupré","country":"Canada","region":"Quebec","near":"Quebec City","kind":"landmark","vibes":["history"],"emoji":"⛪","blurb":"A major Catholic pilgrimage shrine on the St. Lawrence, drawing about half a million visitors a year.","wiki":"Basilica of Sainte-Anne-de-Beaupré","lat":47.0244,"lng":-70.9283},
   {"id":"canadian-museum-of-history","name":"Canadian Museum of History","country":"Canada","region":"Quebec","near":"Ottawa","kind":"culture","vibes":["history","family"],"emoji":"🪶","blurb":"Douglas Cardinal's curving national museum in Gatineau, known for its Grand Hall of totem poles.","wiki":"Canadian Museum of History","lat":45.43,"lng":-75.709},
@@ -2141,7 +2143,7 @@ var AMERICAS = [
   {"id":"el-yunque-national-forest","name":"El Yunque","country":"Puerto Rico","region":"Río Grande","near":"San Juan","kind":"park","vibes":["epic-nature","adventure"],"emoji":"🌿","blurb":"The only tropical rainforest in the U.S. National Forest System, with waterfalls.","wiki":"El Yunque National Forest","lat":18.3786,"lng":-65.815},
   {"id":"castillo-san-felipe-del-morro","name":"Castillo San Felipe del Morro","country":"Puerto Rico","region":"San Juan","near":"San Juan","kind":"historic","vibes":["history","views","family"],"emoji":"🏰","blurb":"Six-level Spanish citadel guarding San Juan Bay, begun in 1539.","wiki":"Castillo San Felipe del Morro","lat":18.4708,"lng":-66.1236},
   {"id":"old-san-juan","name":"Old San Juan","country":"Puerto Rico","region":"San Juan","near":"San Juan","kind":"historic","vibes":["history","romantic","big-city"],"emoji":"🏘️","blurb":"Walled 16th-century city of blue cobblestones and pastel colonial buildings.","wiki":"Old San Juan","lat":18.4655,"lng":-66.1057},
-  {"id":"mosquito-bay","name":"Mosquito Bay","country":"Puerto Rico","region":"Vieques","near":"Esperanza","kind":"wonder","vibes":["epic-nature","romantic","adventure"],"emoji":"✨","blurb":"Bioluminescent bay on Vieques, rated among the brightest in the world.","wiki":"Mosquito Bay","lat":18.099,"lng":-65.444},
+  {"id":"mosquito-bay","name":"Mosquito Bay","country":"Puerto Rico","region":"Vieques","near":"Esperanza","kind":"wonder","vibes":["epic-nature","romantic","adventure"],"emoji":"✨","blurb":"Bioluminescent bay on Vieques, rated among the brightest in the world.","wiki":"Puerto Mosquito","lat":18.099,"lng":-65.444},
   {"id":"trunk-bay","name":"Trunk Bay","country":"U.S. Virgin Islands","region":"Saint John","near":"Cruz Bay","kind":"beach","vibes":["beach","adventure"],"emoji":"🤿","blurb":"St. John beach with an underwater snorkelling trail in Virgin Islands National Park.","wiki":"Trunk Bay","lat":18.354,"lng":-64.77},
   {"id":"virgin-islands-national-park","name":"Virgin Islands National Park","country":"U.S. Virgin Islands","region":"Saint John","near":"Cruz Bay","kind":"park","vibes":["epic-nature","beach"],"emoji":"🏝️","blurb":"National park covering most of St. John, with coral reefs, bays and sugar mill ruins.","wiki":"Virgin Islands National Park","lat":18.333,"lng":-64.796},
   {"id":"magens-bay","name":"Magens Bay","country":"U.S. Virgin Islands","region":"Saint Thomas","near":"Charlotte Amalie","kind":"beach","vibes":["beach","family"],"emoji":"🏖️","blurb":"Sheltered heart-shaped bay on St. Thomas with a mile of calm white sand.","wiki":"Magens Bay","lat":18.37,"lng":-64.933},
@@ -2159,13 +2161,13 @@ var AMERICAS = [
   {"id":"blue-mountains-jamaica","name":"Blue Mountains","country":"Jamaica","region":"Portland","near":"Kingston","kind":"mountain","vibes":["epic-nature","adventure","views"],"emoji":"⛰️","blurb":"Jamaica's highest range, famed for its coffee and the sunrise hike up Blue Mountain Peak.","wiki":"Blue Mountains (Jamaica)","lat":18.0467,"lng":-76.5792},
   {"id":"bob-marley-museum","name":"Bob Marley Museum","country":"Jamaica","region":"Saint Andrew","near":"Kingston","kind":"culture","vibes":["history"],"emoji":"🎶","blurb":"Bob Marley's former home and Tuff Gong studio at 56 Hope Road, Kingston.","wiki":"Bob Marley Museum","lat":18.0228,"lng":-76.7808},
   {"id":"dunns-river-falls","name":"Dunn's River Falls","country":"Jamaica","region":"Saint Ann","near":"Ocho Rios","kind":"wonder","vibes":["adventure","family","beach"],"emoji":"💦","blurb":"Terraced waterfall that visitors climb hand in hand, ending at the Caribbean.","wiki":"Dunn's River Falls","lat":18.4144,"lng":-77.1342},
-  {"id":"seven-mile-beach-jamaica","name":"Seven Mile Beach, Negril","country":"Jamaica","region":"Westmoreland","near":"Negril","kind":"beach","vibes":["beach","romantic"],"emoji":"🌅","blurb":"Long Negril beach of white sand on Jamaica's western tip, known for sunsets.","wiki":"Seven Mile Beach, Jamaica","lat":18.3,"lng":-78.35},
+  {"id":"seven-mile-beach-jamaica","name":"Seven Mile Beach, Negril","country":"Jamaica","region":"Westmoreland","near":"Negril","kind":"beach","vibes":["beach","romantic"],"emoji":"🌅","blurb":"Long Negril beach of white sand on Jamaica's western tip, known for sunsets.","wiki":"Negril","lat":18.3,"lng":-78.35},
   {"id":"ciudad-colonial-santo-domingo","name":"Ciudad Colonial","country":"Dominican Republic","region":"Distrito Nacional","near":"Santo Domingo","kind":"historic","vibes":["history","big-city"],"emoji":"⛪","blurb":"First European city in the Americas, with the oldest cathedral in the New World.","wiki":"Ciudad Colonial (Santo Domingo)","lat":18.473,"lng":-69.884},
   {"id":"punta-cana","name":"Punta Cana","country":"Dominican Republic","region":"La Altagracia","near":"Higüey","kind":"beach","vibes":["beach","family","romantic"],"emoji":"🌴","blurb":"Easternmost tip of the island, lined with palm-fringed resort beaches.","wiki":"Punta Cana","lat":18.582,"lng":-68.405},
   {"id":"saona-island","name":"Saona Island","country":"Dominican Republic","region":"La Altagracia","near":"La Romana","kind":"beach","vibes":["beach","epic-nature"],"emoji":"🏝️","blurb":"Protected island of palm beaches and shallow natural pools with starfish.","wiki":"Saona Island","lat":18.155,"lng":-68.7},
   {"id":"citadelle-laferriere","name":"Citadelle Laferrière","country":"Haiti","region":"Nord","near":"Cap-Haïtien","kind":"historic","vibes":["history","views","adventure"],"emoji":"🏰","blurb":"Giant mountaintop fortress built after Haitian independence, the largest in the Americas.","wiki":"Citadelle Laferrière","lat":19.5733,"lng":-72.2436},
-  {"id":"grace-bay","name":"Grace Bay","country":"Turks and Caicos Islands","region":"Providenciales","near":"Providenciales","kind":"beach","vibes":["beach","romantic","family"],"emoji":"🏖️","blurb":"Long powder-white beach on Providenciales, protected by an offshore barrier reef.","wiki":"Grace Bay","lat":21.798,"lng":-72.195},
-  {"id":"seven-mile-beach-cayman-islands","name":"Seven Mile Beach, Grand Cayman","country":"Cayman Islands","region":"Grand Cayman","near":"George Town","kind":"beach","vibes":["beach","family"],"emoji":"🏖️","blurb":"Crescent of coral sand on Grand Cayman's west coast, lined with resorts.","wiki":"Seven Mile Beach, Cayman Islands","lat":19.335,"lng":-81.385},
+  {"id":"grace-bay","name":"Grace Bay","country":"Turks and Caicos Islands","region":"Providenciales","near":"Providenciales","kind":"beach","vibes":["beach","romantic","family"],"emoji":"🏖️","blurb":"Long powder-white beach on Providenciales, protected by an offshore barrier reef.","wiki":"Providenciales","lat":21.798,"lng":-72.195},
+  {"id":"seven-mile-beach-cayman-islands","name":"Seven Mile Beach, Grand Cayman","country":"Cayman Islands","region":"Grand Cayman","near":"George Town","kind":"beach","vibes":["beach","family"],"emoji":"🏖️","blurb":"Crescent of coral sand on Grand Cayman's west coast, lined with resorts.","wiki":"Seven Mile Beach, Grand Cayman","lat":19.335,"lng":-81.385},
   {"id":"stingray-city","name":"Stingray City","country":"Cayman Islands","region":"Grand Cayman","near":"George Town","kind":"beach","vibes":["adventure","family"],"emoji":"🐟","blurb":"Shallow sandbar in North Sound where visitors stand among wild southern stingrays.","wiki":"Stingray City, Grand Cayman","lat":19.372,"lng":-81.305},
   {"id":"the-baths","name":"The Baths","country":"British Virgin Islands","region":"Virgin Gorda","near":"Spanish Town","kind":"beach","vibes":["beach","adventure"],"emoji":"🪨","blurb":"Beach of giant granite boulders that form sea pools and grottoes on Virgin Gorda.","wiki":"The Baths","lat":18.428,"lng":-64.445},
   {"id":"maho-beach","name":"Maho Beach","country":"Sint Maarten","region":"Sint Maarten","near":"Philipsburg","kind":"beach","vibes":["beach","adventure"],"emoji":"✈️","blurb":"Beach at the end of Princess Juliana Airport's runway, where jets pass just overhead.","wiki":"Maho Beach","lat":18.04,"lng":-63.119},
@@ -2180,7 +2182,7 @@ var AMERICAS = [
   {"id":"pitch-lake","name":"Pitch Lake","country":"Trinidad and Tobago","region":"Trinidad","near":"La Brea","kind":"wonder","vibes":["epic-nature"],"emoji":"⚫","blurb":"The largest natural deposit of asphalt in the world, a lake firm enough to walk on.","wiki":"Pitch Lake","lat":10.231,"lng":-61.628},
   {"id":"arikok-national-park","name":"Arikok National Park","country":"Aruba","region":"Aruba","near":"Oranjestad","kind":"park","vibes":["epic-nature","adventure"],"emoji":"🌵","blurb":"Desert park covering about a fifth of Aruba, with caves and a natural pool.","wiki":"Arikok National Park","lat":12.495,"lng":-69.93},
   {"id":"eagle-beach","name":"Eagle Beach","country":"Aruba","region":"Aruba","near":"Oranjestad","kind":"beach","vibes":["beach","romantic"],"emoji":"🌳","blurb":"Wide white-sand beach known for its windswept fofoti trees.","wiki":"Eagle Beach","lat":12.553,"lng":-70.057},
-  {"id":"handelskade","name":"Handelskade","country":"Curaçao","region":"Curaçao","near":"Willemstad","kind":"landmark","vibes":["history","views"],"emoji":"🏘️","blurb":"Willemstad's waterfront row of pastel Dutch colonial buildings.","wiki":"Handelskade","lat":12.106,"lng":-68.935},
+  {"id":"handelskade","name":"Handelskade","country":"Curaçao","region":"Curaçao","near":"Willemstad","kind":"landmark","vibes":["history","views"],"emoji":"🏘️","blurb":"Willemstad's waterfront row of pastel Dutch colonial buildings.","wiki":"Handelskade","photo":"The colorful buildings of the Handelskade in Willemstad, Curaçao.jpg","lat":12.106,"lng":-68.935},
   {"id":"queen-emma-bridge","name":"Queen Emma Bridge","country":"Curaçao","region":"Curaçao","near":"Willemstad","kind":"bridge","vibes":["history","views"],"emoji":"🌉","blurb":"Floating pontoon bridge across St. Anna Bay that swings open for passing ships.","wiki":"Queen Emma Bridge","lat":12.1068,"lng":-68.9333},
   {"id":"bonaire-national-marine-park","name":"Bonaire National Marine Park","country":"Bonaire","region":"Bonaire","near":"Kralendijk","kind":"beach","vibes":["adventure","epic-nature"],"emoji":"🤿","blurb":"Protected reef encircling Bonaire, known for its many shore dives.","wiki":"Bonaire National Marine Park","lat":12.15,"lng":-68.277},
   {"id":"royal-naval-dockyard-bermuda","name":"Royal Naval Dockyard","country":"Bermuda","region":"Sandys Parish","near":"Hamilton","kind":"historic","vibes":["history","family"],"emoji":"⚓","blurb":"Former British naval base with a fortified keep, now a museum and cruise port.","wiki":"Royal Naval Dockyard, Bermuda","lat":32.327,"lng":-64.835},
@@ -2202,7 +2204,7 @@ var AMERICAS = [
   {"id":"los-roques","name":"Los Roques","country":"Venezuela","region":"Federal Dependencies","near":"Caracas","kind":"beach","vibes":["beach","romantic"],"emoji":"🏝️","blurb":"A Caribbean archipelago national park of coral cays, white sand and turquoise lagoons.","wiki":"Los Roques archipelago","lat":11.85,"lng":-66.75},
   {"id":"st-georges-cathedral-georgetown","name":"St. George's Cathedral","country":"Guyana","region":"Demerara-Mahaica","near":"Georgetown","kind":"landmark","vibes":["history"],"emoji":"⛪","blurb":"A white Gothic Anglican cathedral of 1899, one of the tallest wooden churches in the world.","wiki":"St. George's Cathedral, Georgetown","lat":6.8125,"lng":-58.16},
   {"id":"kaieteur-falls","name":"Kaieteur Falls","country":"Guyana","region":"Potaro-Siparuni","near":"Georgetown","kind":"wonder","vibes":["epic-nature","adventure"],"emoji":"💦","blurb":"A single-drop rainforest waterfall of 226 m, one of the most powerful in the world by volume.","wiki":"Kaieteur Falls","lat":5.175,"lng":-59.4806},
-  {"id":"historic-inner-city-of-paramaribo","name":"Historic Inner City of Paramaribo","country":"Suriname","region":"Paramaribo","near":"Paramaribo","kind":"historic","vibes":["history"],"emoji":"🏘️","blurb":"A UNESCO-listed Dutch colonial grid of white wooden buildings on the Suriname River.","wiki":"Historic Inner City of Paramaribo","lat":5.825,"lng":-55.15},
+  {"id":"historic-inner-city-of-paramaribo","name":"Historic Inner City of Paramaribo","country":"Suriname","region":"Paramaribo","near":"Paramaribo","kind":"historic","vibes":["history"],"emoji":"🏘️","blurb":"A UNESCO-listed Dutch colonial grid of white wooden buildings on the Suriname River.","wiki":"Centrum, Paramaribo","lat":5.825,"lng":-55.15},
   {"id":"devils-island","name":"Devil's Island","country":"French Guiana","region":"French Guiana","near":"Kourou","kind":"historic","vibes":["history","adventure"],"emoji":"⛓️","blurb":"The notorious penal colony island where Alfred Dreyfus was held, part of the Salvation Islands.","wiki":"Devil's Island","lat":5.2947,"lng":-52.5836},
   {"id":"guiana-space-centre","name":"Guiana Space Centre","country":"French Guiana","region":"French Guiana","near":"Kourou","kind":"culture","vibes":["family","adventure"],"emoji":"🚀","blurb":"Europe's spaceport near the equator, launch site of the Ariane rockets and the Webb telescope.","wiki":"Guiana Space Centre","lat":5.239,"lng":-52.768},
   {"id":"cuenca-ecuador","name":"Cuenca","country":"Ecuador","region":"Azuay","near":"Cuenca","kind":"historic","vibes":["history","romantic"],"emoji":"⛪","blurb":"A colonial Andean city known for the blue domes of its New Cathedral, a UNESCO site.","wiki":"Cuenca, Ecuador","lat":-2.8974,"lng":-79.0045},
@@ -2271,7 +2273,7 @@ var AMERICAS = [
   {"id":"el-tatio","name":"El Tatio","country":"Chile","region":"Antofagasta","near":"San Pedro de Atacama","kind":"wonder","vibes":["epic-nature","adventure"],"emoji":"♨️","blurb":"A geyser field at 4,320 m, one of the highest in the world, best seen steaming at dawn.","wiki":"El Tatio","lat":-22.3333,"lng":-68.0167},
   {"id":"paranal-observatory","name":"Paranal Observatory","country":"Chile","region":"Antofagasta","near":"Antofagasta","kind":"culture","vibes":["adventure","views"],"emoji":"🔭","blurb":"Home of ESO's Very Large Telescope on a desert peak, a filming location for a Bond film.","wiki":"Paranal Observatory","lat":-24.6272,"lng":-70.4042},
   {"id":"villarrica-volcano","name":"Villarrica Volcano","country":"Chile","region":"Araucanía","near":"Pucón","kind":"mountain","vibes":["adventure","epic-nature"],"emoji":"🌋","blurb":"One of Chile's most active volcanoes, climbed from Pucón to a summit with a lava lake.","wiki":"Villarrica (volcano)","lat":-39.42,"lng":-71.93},
-  {"id":"marble-caves","name":"Marble Caves","country":"Chile","region":"Aysén","near":"Puerto Río Tranquilo","kind":"wonder","vibes":["epic-nature","adventure"],"emoji":"🛶","blurb":"Swirling blue marble caverns carved by the waters of General Carrera Lake.","wiki":"Marble Caves","lat":-46.65,"lng":-72.6167},
+  {"id":"marble-caves","name":"Marble Caves","country":"Chile","region":"Aysén","near":"Puerto Río Tranquilo","kind":"wonder","vibes":["epic-nature","adventure"],"emoji":"🛶","blurb":"Swirling blue marble caverns carved by the waters of General Carrera Lake.","wiki":"Marble Caves","photo":"Cuevas de Mármol (Marble Caves), Patagonia, Chile.jpg","lat":-46.65,"lng":-72.6167},
   {"id":"churches-of-chiloe","name":"Churches of Chiloé","country":"Chile","region":"Los Lagos","near":"Castro","kind":"historic","vibes":["history"],"emoji":"⛪","blurb":"Sixteen UNESCO-listed wooden churches built by Jesuit and Franciscan missions on Chiloé Island.","wiki":"Churches of Chiloé","lat":-42.48,"lng":-73.76},
   {"id":"osorno-volcano","name":"Osorno Volcano","country":"Chile","region":"Los Lagos","near":"Puerto Varas","kind":"mountain","vibes":["epic-nature","views"],"emoji":"🌋","blurb":"A snow-capped conical volcano rising over Lake Llanquihue in the Chilean Lake District.","wiki":"Osorno (volcano)","lat":-41.1,"lng":-72.4933},
   {"id":"torres-del-paine-national-park","name":"Torres del Paine National Park","country":"Chile","region":"Magallanes","near":"Puerto Natales","kind":"park","vibes":["epic-nature","adventure","views"],"emoji":"🏔️","blurb":"Patagonian park famed for three granite towers, glaciers and the multi-day W Trek.","wiki":"Torres del Paine National Park","lat":-50.9423,"lng":-73.4068},
@@ -2301,7 +2303,7 @@ var AMERICAS = [
   {"id":"punta-del-este","name":"Punta del Este","country":"Uruguay","region":"Maldonado","near":"Maldonado","kind":"beach","vibes":["beach","romantic"],"emoji":"🏖️","blurb":"A glamorous peninsula resort known for its beaches and the giant hand sculpture on Playa Brava.","wiki":"Punta del Este","lat":-34.962,"lng":-54.945},
   {"id":"palacio-salvo","name":"Palacio Salvo","country":"Uruguay","region":"Montevideo","near":"Montevideo","kind":"landmark","vibes":["big-city","history"],"emoji":"🏢","blurb":"A 1928 eclectic tower on Plaza Independencia, once the tallest building in South America.","wiki":"Palacio Salvo","lat":-34.9064,"lng":-56.199},
   {"id":"cabo-polonio","name":"Cabo Polonio","country":"Uruguay","region":"Rocha","near":"Castillos","kind":"beach","vibes":["beach","epic-nature","adventure"],"emoji":"🦭","blurb":"An off-grid fishing village among dunes with a lighthouse and a large sea lion colony.","wiki":"Cabo Polonio","lat":-34.405,"lng":-53.785},
-  {"id":"christ-church-cathedral-stanley","name":"Christ Church Cathedral","country":"Falkland Islands","region":"East Falkland","near":"Stanley","kind":"landmark","vibes":["history"],"emoji":"⛪","blurb":"The world's southernmost Anglican cathedral, fronted by an arch of blue whale jawbones.","wiki":"Christ Church Cathedral, Falkland Islands","lat":-51.6925,"lng":-57.8606},
+  {"id":"christ-church-cathedral-stanley","name":"Christ Church Cathedral","country":"Falkland Islands","region":"East Falkland","near":"Stanley","kind":"landmark","vibes":["history"],"emoji":"⛪","blurb":"The world's southernmost Anglican cathedral, fronted by an arch of blue whale jawbones.","wiki":"Christ Church Cathedral (Falkland Islands)","lat":-51.6925,"lng":-57.8606},
   {"id":"volunteer-point","name":"Volunteer Point","country":"Falkland Islands","region":"East Falkland","near":"Stanley","kind":"beach","vibes":["epic-nature","adventure"],"emoji":"🐧","blurb":"A white-sand peninsula hosting the largest king penguin colony in the Falklands.","wiki":"Volunteer Point","lat":-51.5233,"lng":-57.8236},
 ];
 // ==AMERICAS-DATA-END==
@@ -2370,7 +2372,24 @@ function amHaystack(p) {
   return foldKey([p.name, p.region, p.country, p.near, p.wiki, r ? r.label : '', (AM_KIND[p.kind] || {}).label]
     .concat((p.vibes || []).map(function (v) { return (AM_VIBE[v] || {}).label; })).join(' '));
 }
-// f: { q, vibe, kind, region, bucketOnly, hideBeen }; marks: { been: [ids], bucket: [ids] }.
+// A state/province is only unique within its country ("Georgia"), so key by both.
+function amStateKey(p) { return p.country + '|' + p.region; }
+// States/provinces that have places, by country in display order (optionally
+// within one macro region): [{ country, states: [{ key, label, count }] }].
+function amStates(places, regionKey) {
+  var out = [];
+  AM_REGIONS.forEach(function (r) {
+    if (regionKey && r.key !== regionKey) return;
+    r.countries.forEach(function (c) {
+      var counts = Object.create(null);
+      (places || []).forEach(function (p) { if (p.country === c) counts[p.region] = (counts[p.region] || 0) + 1; });
+      var names = Object.keys(counts).sort(function (a, b) { return a.localeCompare(b); });
+      if (names.length) out.push({ country: c, states: names.map(function (n) { return { key: c + '|' + n, label: n, count: counts[n] }; }) });
+    });
+  });
+  return out;
+}
+// f: { q, vibe, kind, region, state, bucketOnly, hideBeen }; marks: { been: [ids], bucket: [ids] }.
 // Every search word must match somewhere (name, state, country, nearby town, kind, vibe).
 function amFilter(places, f, marks) {
   f = f || {};
@@ -2381,6 +2400,7 @@ function amFilter(places, f, marks) {
     if (f.vibe && (p.vibes || []).indexOf(f.vibe) === -1) return false;
     if (f.kind && p.kind !== f.kind) return false;
     if (f.region) { var r = amRegionOf(p.country); if (!r || r.key !== f.region) return false; }
+    if (f.state && amStateKey(p) !== f.state) return false;
     if (f.bucketOnly && bucket.indexOf(p.id) === -1) return false;
     if (f.hideBeen && been.indexOf(p.id) !== -1) return false;
     if (words.length) {
@@ -2435,15 +2455,44 @@ function amGroup(places, by) {
 // Photos come from each place's Wikipedia article (the only network calls the
 // app makes, and only on the Iconic Americas tab). These helpers are pure; the
 // loader that calls fetch lives in the UI block.
-function amSummaryUrl(title) {
-  return 'https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(String(title).replace(/ /g, '_'));
+// Lead images (500px) for one article title or a list of up to 50, redirects followed.
+function amTitleUrl(titles) {
+  var list = [].concat(titles);
+  return 'https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=500&pilimit=' +
+    list.length + '&titles=' + encodeURIComponent(list.join('|'));
 }
 function amSearchUrl(query) {
   return 'https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=1&prop=pageimages&piprop=thumbnail&pithumbsize=500&gsrsearch=' +
     encodeURIComponent(query);
 }
+// Hand-picked Commons files (one name or a list of up to 50), 500px wide.
+function amCommonsFileUrl(files) {
+  return 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=url&iiurlwidth=500&titles=' +
+    encodeURIComponent([].concat(files).map(function (f) { return 'File:' + f; }).join('|'));
+}
+// For a batched title/file query: each requested name → its photo URL or null.
+// Follows the API's normalized and redirect mappings back to what was asked.
+function amPickBatch(json, names) {
+  var out = Object.create(null);
+  var q = json && json.query;
+  var hop = Object.create(null);
+  ((q && q.normalized) || []).concat((q && q.redirects) || []).forEach(function (m) { hop[m.from] = m.to; });
+  var byTitle = Object.create(null);
+  if (q && q.pages) Object.keys(q.pages).forEach(function (k) { byTitle[q.pages[k].title] = q.pages[k]; });
+  (names || []).forEach(function (n) {
+    var t = n;
+    for (var i = 0; i < 5 && hop[t]; i++) t = hop[t];
+    var pg = byTitle[t];
+    var src = pg && ((pg.thumbnail && pg.thumbnail.source) || (pg.imageinfo && pg.imageinfo[0] && pg.imageinfo[0].thumburl));
+    out[n] = isWikimediaImage(src) ? src : null;
+  });
+  return out;
+}
+// What a place's photo is cached under: its Commons file, else its article.
+function amPhotoKey(place) { return place.photo ? 'File:' + place.photo : place.wiki; }
 function amArticleUrl(title) { return 'https://en.wikipedia.org/wiki/' + encodeURIComponent(String(title).replace(/ /g, '_')); }
-function isWikimediaImage(src) { return typeof src === 'string' && src.indexOf('https://upload.wikimedia.org/') === 0; }
+// Wikimedia serves images from upload.wikimedia.org and (newer) thumb.wikimedia.org.
+function isWikimediaImage(src) { return typeof src === 'string' && /^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(src); }
 // Does a search hit's article title name this place? Guards the search fallback
 // against showing some other article's photo.
 function amTitleMatches(title, place) {
@@ -2465,14 +2514,15 @@ function amPickThumb(json, place) {
     for (var i = 0; i < keys.length && !src; i++) {
       var pg = pages[keys[i]];
       if (pg.thumbnail && (!place || amTitleMatches(pg.title, place))) src = pg.thumbnail.source;
+      else if (pg.imageinfo && pg.imageinfo[0] && pg.imageinfo[0].thumburl) src = pg.imageinfo[0].thumburl;
     }
   }
   return isWikimediaImage(src) ? src : null;
 }
 // The file page for a Wikimedia thumbnail (author and licence live there), or null.
-//   .../wikipedia/commons/thumb/a/ab/Name.jpg/330px-Name.jpg → commons File:Name.jpg
+//   .../wikipedia/commons/thumb/a/ab/Name.jpg/500px-Name.jpg?utm… → commons File:Name.jpg
 function amPhotoCredit(src) {
-  var m = isWikimediaImage(src) && /^https:\/\/upload\.wikimedia\.org\/wikipedia\/([a-z-]+)\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?#]+)/.exec(src);
+  var m = isWikimediaImage(src) && /^https:\/\/(?:upload|thumb)\.wikimedia\.org\/wikipedia\/([a-z-]+)\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?#]+)/.exec(src);
   if (!m) return null;
   var host = m[1] === 'commons' ? 'commons.wikimedia.org' : m[1] + '.wikipedia.org';
   return 'https://' + host + '/wiki/File:' + m[2];
@@ -2480,7 +2530,7 @@ function amPhotoCredit(src) {
 // Remembers article title → photo URL (or null = the article has none) per
 // browser. Writes are batched; falls back to memory when storage is blocked or full.
 function makePhotoCache(storage, key, schedule) {
-  key = key || 'nyc-todo:americas-img:v1';
+  key = key || 'nyc-todo:americas-img:v2';
   schedule = schedule || function (fn) { fn(); };
   var map = Object.create(null);
   var pending = false;
@@ -2562,7 +2612,7 @@ function amMapsUrl(p) {
   var listScrollY = 0;
   var renderedId = null;
   var planGen = { scope: 'half', dateOnly: false, lastScope: { all: 'half', date: 'date-evening' }, mood: '', area: '', budget: '', results: [], generated: false };
-  var amView = { q: '', vibe: '', kind: '', region: '', bucketOnly: false, hideBeen: false, groupBy: 'place', filtersOpen: false };
+  var amView = { q: '', vibe: '', kind: '', region: '', state: '', bucketOnly: false, hideBeen: false, groupBy: 'place', filtersOpen: false };
   var root = document.getElementById('app');
 
   function el(tag, props, kids) {
@@ -3557,7 +3607,7 @@ function amMapsUrl(p) {
   function isBeen(id) { return state.americas.been.indexOf(id) !== -1; }
   function isBucket(id) { return state.americas.bucket.indexOf(id) !== -1; }
   function amVisible() { return amFilter(AMERICAS, amView, state.americas); }
-  function amFilterCount() { return ['vibe', 'kind', 'region'].filter(function (k) { return amView[k]; }).length; }
+  function amFilterCount() { return ['vibe', 'kind', 'region', 'state'].filter(function (k) { return amView[k]; }).length; }
   // Group keys can hold spaces ("Costa Rica"); ids and focus keys need a slug.
   function amSlug(s) { return foldKey(s).replace(/ /g, '-') || 'x'; }
   function amProgressText() {
@@ -3591,7 +3641,7 @@ function amMapsUrl(p) {
       : (on ? '⭐ Added ' + p.name + ' to your bucket list' : 'Removed ' + p.name + ' from your bucket list'));
   }
   function showEverything() {
-    amView.q = amView.vibe = amView.kind = amView.region = ''; amView.bucketOnly = amView.hideBeen = false;
+    amView.q = amView.vibe = amView.kind = amView.region = amView.state = ''; amView.bucketOnly = amView.hideBeen = false;
     render(); focusAmSearch();
   }
   var amSearchTimer = null;
@@ -3625,15 +3675,32 @@ function amMapsUrl(p) {
     function setF(k) { return function (v) { amView[k] = v; render(); }; }
     fg.appendChild(selectBox('✨ Vibe', amView.vibe, AM_VIBE_ORDER.map(function (k) { return [k, AM_VIBE[k].emoji + ' ' + AM_VIBE[k].label]; }), setF('vibe'), 'am-f-vibe'));
     fg.appendChild(selectBox('🏷️ Category', amView.kind, AM_KIND_ORDER.map(function (k) { return [k, AM_KIND[k].emoji + ' ' + AM_KIND[k].label]; }), setF('kind'), 'am-f-kind'));
-    fg.appendChild(selectBox('🌎 Region', amView.region, AM_REGIONS.map(function (r) { return [r.key, r.emoji + ' ' + r.label]; }), setF('region'), 'am-f-region'));
+    fg.appendChild(selectBox('🌎 Region', amView.region, AM_REGIONS.map(function (r) { return [r.key, r.emoji + ' ' + r.label]; }), function (v) {
+      amView.region = v;
+      // A state from another region would leave nothing to show.
+      if (amView.state && !amStates(AMERICAS, v).some(function (g) { return g.states.some(function (st) { return st.key === amView.state; }); })) amView.state = '';
+      render();
+    }, 'am-f-region'));
+    fg.appendChild(stateSelect());
     det.appendChild(fg);
-    if (n) det.appendChild(el('button', { fk: 'am-clear', text: '✖️ Clear Filters', onClick: function () { amView.vibe = amView.kind = amView.region = ''; render(); focusAmSearch(); } }));
+    if (n) det.appendChild(el('button', { fk: 'am-clear', text: '✖️ Clear Filters', onClick: function () { amView.vibe = amView.kind = amView.region = amView.state = ''; render(); focusAmSearch(); } }));
     top.appendChild(det);
     page.appendChild(top);
     // One persistent live region, so screen readers hear each new result count.
     page.appendChild(el('p', { class: 'hintline', id: 'am-hint', role: 'status' }));
     page.appendChild(el('div', { id: 'am-results' }));
     return page;
+  }
+  // State / province picker, grouped by country; narrows to the chosen region.
+  function stateSelect() {
+    var sel = el('select', { fk: 'am-f-state', onChange: function (e) { amView.state = e.target.value; render(); } }, [el('option', { value: '', text: 'Any' })]);
+    amStates(AMERICAS, amView.region).forEach(function (g) {
+      var og = el('optgroup', { label: g.country });
+      g.states.forEach(function (st) { og.appendChild(el('option', { value: st.key, text: st.label + ' (' + st.count + ')' })); });
+      sel.appendChild(og);
+    });
+    sel.value = amView.state;
+    return el('label', {}, ['📍 State / Province', sel]);
   }
   function renderAmGrid() {
     var box = document.getElementById('am-results');
@@ -3720,13 +3787,15 @@ function amMapsUrl(p) {
   }
 
   /* ==PHOTO-START== */
-  // The app's only network calls: each Iconic Americas card asks Wikipedia for
-  // its article's lead photo once it scrolls near view, a few at a time. The
-  // answer is cached per browser. Offline or on any error, the emoji postcard stays.
+  // The app's only network calls: Iconic Americas cards ask Wikipedia for their
+  // photos once they scroll near view. Lookups are batched (up to 50 places per
+  // request) and pause when Wikipedia asks us to slow down. Answers are cached
+  // per browser. Offline or on any error, the emoji postcard stays.
   var photoCache = makePhotoCache(safeStorage(window), null, function (fn) { setTimeout(fn, 1000); });
   window.addEventListener('pagehide', function () { photoCache.flush(); });
-  var PHOTO_MAX = 4;
-  var photoActive = 0, photoQueue = [], photoWaiting = Object.create(null);
+  var PHOTO_MAX = 2, PHOTO_BATCH = 50, PHOTO_BACKOFF_MS = 15000;
+  var photoActive = 0, photoWaiting = Object.create(null), photoPlace = Object.create(null);
+  var pendingTitles = [], pendingFiles = [], photoTimer = null, photoPausedUntil = 0;
   function makeObserver() {
     return typeof IntersectionObserver === 'function' ? new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
@@ -3737,20 +3806,23 @@ function amMapsUrl(p) {
     }, { rootMargin: '600px 0px' }) : null;
   }
   var photoObserver = makeObserver();
-  // A re-render detaches every card: stop watching the old ones.
+  function stillWanted(key) {
+    var pics = (photoWaiting[key] || []).filter(function (pic) { return pic.isConnected; });
+    if (pics.length) { photoWaiting[key] = pics; return true; }
+    delete photoWaiting[key];
+    return false;
+  }
+  // A re-render detaches every card: stop watching the old ones and drop
+  // queued lookups nobody is waiting for.
   function resetPhotos() {
     if (photoObserver) photoObserver.disconnect();
-    photoQueue = photoQueue.filter(function (place) {
-      var pics = (photoWaiting[place.wiki] || []).filter(function (pic) { return pic.isConnected; });
-      if (pics.length) return true;
-      delete photoWaiting[place.wiki];
-      return false;
-    });
+    pendingTitles = pendingTitles.filter(stillWanted);
+    pendingFiles = pendingFiles.filter(stillWanted);
   }
   function showPhoto(pic, place, url) {
     if (!url || pic.__shown) return;
     pic.__shown = true;
-    var img = el('img', { alt: 'Photo of ' + place.name, loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer' });
+    var img = el('img', { alt: 'Photo of ' + place.name, loading: 'lazy', decoding: 'async' });
     img.onload = function () { img.classList.add('loaded'); };
     img.onerror = function () { if (img.parentNode) img.parentNode.removeChild(img); if (credit.parentNode) credit.parentNode.removeChild(credit); };
     img.setAttribute('src', url);
@@ -3766,41 +3838,73 @@ function amMapsUrl(p) {
     if (photoObserver) photoObserver.observe(pic); else requestPhoto(place, pic);
   }
   function requestPhoto(place, pic) {
-    var cached = photoCache.get(place.wiki);
+    var key = amPhotoKey(place);
+    var cached = photoCache.get(key);
     if (cached !== undefined) { showPhoto(pic, place, cached); return; }
-    var waiting = photoWaiting[place.wiki];
-    if (waiting) { waiting.push(pic); return; }
-    photoWaiting[place.wiki] = [pic];
-    photoQueue.push(place);
-    pumpPhotos();
+    if (photoWaiting[key]) { photoWaiting[key].push(pic); return; }
+    photoWaiting[key] = [pic];
+    photoPlace[key] = place;
+    (place.photo ? pendingFiles : pendingTitles).push(key);
+    schedulePhotos(60);
   }
-  // 404 means "no such article" (a real answer); other failures are retried later.
+  function schedulePhotos(ms) { if (!photoTimer) photoTimer = setTimeout(pumpPhotos, ms); }
+  // 404 means "no such page" (a real answer); 429 means slow down; other
+  // failures are retried on a later visit.
   function getJson(url) {
-    return fetch(url, { referrerPolicy: 'no-referrer' }).then(function (r) {
+    return fetch(url).then(function (r) {
       if (r.status === 404) return null;
-      if (!r.ok) throw new Error('HTTP ' + r.status);
+      if (!r.ok) { var err = new Error('HTTP ' + r.status); err.status = r.status; throw err; }
       return r.json();
     });
   }
+  function deliver(key, url, cacheIt) {
+    var place = photoPlace[key];
+    if (cacheIt) photoCache.set(key, url);
+    var pics = photoWaiting[key] || [];
+    delete photoWaiting[key];
+    pics.forEach(function (pic) { showPhoto(pic, place, url); });
+    // A card re-rendered while this was in flight picks it up too.
+    if (url && place) root.querySelectorAll('.am-card[data-id="' + cssEsc(place.id) + '"] .am-pic').forEach(function (pic) { showPhoto(pic, place, url); });
+  }
+  // One search for an article with no photo; the hit must name the place.
+  function searchFallback(key) {
+    var place = photoPlace[key];
+    return getJson(amSearchUrl(place.name + ' ' + place.region))
+      .then(function (s) { deliver(key, amPickThumb(s, place), true); }, function () { deliver(key, null, false); });
+  }
   function pumpPhotos() {
-    while (photoActive < PHOTO_MAX && photoQueue.length) {
-      var place = photoQueue.shift();
-      photoActive++;
-      (function (place) {
-        getJson(amSummaryUrl(place.wiki))
-          .then(function (j) { return amPickThumb(j) || getJson(amSearchUrl(place.name + ' ' + place.region)).then(function (s) { return amPickThumb(s, place); }); })
-          .then(function (url) { photoCache.set(place.wiki, url); return url; }, function () { return null; })
-          .then(function (url) {
-            var pics = photoWaiting[place.wiki] || [];
-            delete photoWaiting[place.wiki];
-            pics.forEach(function (pic) { showPhoto(pic, place, url); });
-            // A card re-rendered while this was in flight picks it up too.
-            if (url) root.querySelectorAll('.am-card[data-id="' + cssEsc(place.id) + '"] .am-pic').forEach(function (pic) { showPhoto(pic, place, url); });
-          })
-          .catch(function () { /* a rendering hiccup must not stall the queue */ })
-          .then(function () { photoActive--; pumpPhotos(); });
-      })(place);
+    photoTimer = null;
+    var wait = photoPausedUntil - Date.now();
+    if (wait > 0) { schedulePhotos(wait); return; }
+    while (photoActive < PHOTO_MAX && (pendingFiles.length || pendingTitles.length)) {
+      var isFile = pendingFiles.length > 0;
+      var keys = (isFile ? pendingFiles : pendingTitles).splice(0, PHOTO_BATCH).filter(stillWanted);
+      if (keys.length) runBatch(keys, isFile);
     }
+  }
+  function runBatch(keys, isFile) {
+    photoActive++;
+    var names = keys.map(function (k) { return isFile ? photoPlace[k].photo : photoPlace[k].wiki; });
+    getJson(isFile ? amCommonsFileUrl(names) : amTitleUrl(names))
+      .then(function (j) {
+        var found = amPickBatch(j, names.map(function (n) { return isFile ? 'File:' + n : n; }));
+        var misses = [];
+        keys.forEach(function (k, i) {
+          var url = found[isFile ? 'File:' + names[i] : names[i]];
+          if (url || isFile) deliver(k, url || null, true); else misses.push(k);
+        });
+        // Rare (a handful of places): look these up one at a time.
+        return misses.reduce(function (p, k) { return p.then(function () { return searchFallback(k); }); }, Promise.resolve());
+      }, function (err) {
+        if (err && err.status === 429) {
+          photoPausedUntil = Date.now() + PHOTO_BACKOFF_MS;
+          Array.prototype.unshift.apply(isFile ? pendingFiles : pendingTitles, keys);
+        } else {
+          keys.forEach(function (k) { deliver(k, null, false); });
+        }
+      })
+      .catch(function () { /* a rendering hiccup must not stall the queue */ })
+      .then(function () { photoActive--; pumpPhotos(); });
   }
   /* ==PHOTO-END== */
 

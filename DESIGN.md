@@ -201,7 +201,8 @@ across the country for, not neighbourhood picks. One short card per place.
 **Catalog (`AMERICAS`, 725 places).** Each place: `id`, `name`, `country`,
 `region` (full state/province/department name), `near` (gateway city/town),
 `kind`, `vibes[]` (1–3), `emoji`, `blurb` (one sentence, ≤ 120 chars), `wiki`
-(English Wikipedia article title, used for the photo), `lat`/`lng`, and optional
+(English Wikipedia article title, used for the photo), optional `photo` (a
+hand-picked Wikimedia Commons file name, used instead), `lat`/`lng`, and optional
 `nyc` (the SEED id when the place is also an NYC Explore spot, e.g. the Statue
 of Liberty; the card gets a 🧭 In NYC Explore button).
 - **Coverage:** every US state, D.C., Alaska and Hawaii; every Canadian province
@@ -234,8 +235,10 @@ are hidden on this tab because they act on the NYC list.
   ✨ **Vibe** (a place shows under each of its vibes). Collapsible sticky headers.
 - **Search and filters** (`amFilter`): every word must match the name, state,
   country, gateway town, region, category or vibe, ignoring case and accents
-  ("chichen itza"). Filters: vibe, category, region; toggles ⭐ Bucket List Only
-  and 🙈 Hide Been There.
+  ("chichen itza"). Filters: vibe, category, region and 📍 state / province
+  (`amStates`: grouped by country, narrowed to the chosen region; keyed
+  `country|state` because names like "Georgia" repeat); toggles ⭐ Bucket List
+  Only and 🙈 Hide Been There.
 - **Card:** photo (or postcard), distance chip, name, "state · country · near
   town", category badge and vibe chips, the blurb, ✅ Been There and ⭐ Bucket
   List toggles (`aria-pressed`; updated in place so the grid doesn't jump, or
@@ -247,20 +250,28 @@ are hidden on this tab because they act on the NYC list.
 **Photos.** Each card first renders a **postcard**: its emoji on a gradient in
 its category colour. When the card scrolls within ~600px of view
 (`IntersectionObserver`; cached photos go through it too, and the `<img>` is
-`loading="lazy"`), the loader fetches the article's REST summary
-(`/api/rest_v1/page/summary/<title>`) and uses its thumbnail; if there is none
-it tries one MediaWiki search (`generator=search&prop=pageimages`) for "name
-state" and accepts the hit only if its article title names the place
-(`amTitleMatches`), so it never shows another article's photo. At most 4
-lookups run at once, concurrent requests for the same article are shared, and a
-re-render stops watching detached cards. Requests send no referrer.
-`amPickThumb` accepts only `https://upload.wikimedia.org/` URLs, and the cache
-drops anything else on load. A real answer (photo, "no photo", or 404 = no such
-article) is cached per browser, batched into one write per second and flushed
-on `pagehide`; network errors and other HTTP errors are not cached, so they are
-retried next time. The photo fades in over the postcard with a **📷 Wikimedia**
-credit linking to the image's file page (`amPhotoCredit`: author and licence);
-if the image fails, the postcard stays. Search input is debounced (150 ms).
+`loading="lazy"`), its lookup joins a queue. Every ~60 ms the loader sends
+**batched** queries of up to 50 places (`pilimit=50`), at most 2 at a time:
+- articles: MediaWiki `action=query&prop=pageimages&pithumbsize=500&redirects=1`
+  by exact title (`amTitleUrl`); `amPickBatch` maps answers back through the
+  API's normalized titles and redirects;
+- hand-picked photos: Commons `prop=imageinfo&iiurlwidth=500` by file name
+  (`amCommonsFileUrl`), for the ~16 articles whose lead image isn't free;
+- an article with no photo gets one MediaWiki search for "name state", accepted
+  only if the hit's title names the place (`amTitleMatches`).
+
+**HTTP 429** (rate limited) pauses the queue for 15 s and retries the batch.
+Photos come from `upload.wikimedia.org` or (since late 2026) `thumb.wikimedia.org`;
+`isWikimediaImage` accepts only those two hosts, and the cache drops anything
+else on load. A real answer (photo, "no photo", or 404) is cached per browser
+under `nyc-todo:americas-img:v2` (v1 was discarded because it held false "no
+photo" answers from before `thumb.wikimedia.org` was allowed), batched into one
+write per second and flushed on `pagehide`; network and other HTTP errors are
+not cached, so they are retried next time. The photo fades in over the postcard
+with a **📷 Wikimedia** credit linking to the image's file page (`amPhotoCredit`:
+author and licence); if the image fails, the postcard stays. Cloud Gate and
+Carhenge are copyrighted artworks with no free photo, so they keep their
+postcards. Search input is debounced (150 ms).
 
 ### Visited and progress
 Toggle anywhere; the header of the index shows "You've Visited N Spots" and
@@ -298,10 +309,12 @@ default. An estimate, not live routing; the UI labels it as such.
 
 ## Testing
 `node --test test/` (Node 16, no dependencies):
-- `test/americas.test.js` (16): distance and bands, all four groupings,
+- `test/americas.test.js` (20): distance and bands, all four groupings,
   search/filters and toggles, region lookup, v2 → v3 reconcile and save/reload
   of Been There/Bucket List, photo URL builders, `amPickThumb` (summary, search,
-  disambiguation, non-Wikimedia URLs rejected, search hits must name the place),
+  disambiguation, both Wikimedia image hosts accepted and look-alikes rejected,
+  search hits must name the place, batched answers mapped through redirects,
+  Commons file photos), state filter,
   photo credit link, photo cache (reload, "no photo", storage failure, batched
   writes, edited-cache URLs refused), Google Maps link.
 - `test/logic.test.js` (66): dedup, reconcile/migration, enrich, search,
