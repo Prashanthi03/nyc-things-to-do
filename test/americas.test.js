@@ -118,7 +118,7 @@ test('reconcile v2 → v3: adds Iconic Americas marks, keeps NYC marks, drops un
   const { reconcile, SEED } = loadLogic();
   const am = [{ id: 'grand-canyon' }, { id: 'machu-picchu' }];
   const v2 = reconcile({ schemaVersion: 2, visited: ['statue-of-liberty'], plan: [], customItems: [] }, SEED, {}, am);
-  assert.equal(v2.schemaVersion, 3);
+  assert.equal(v2.schemaVersion, 4);
   assert.deepEqual(v2.visited, ['statue-of-liberty']);
   assert.deepEqual(v2.americas, { been: [], bucket: [] });
   const v3 = reconcile({ schemaVersion: 3, visited: [], plan: [], customItems: [],

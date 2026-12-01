@@ -335,3 +335,14 @@ test('Iconic Americas: NYC links point at real Explore spots', () => {
   assert.ok(links.length >= 5, 'expected the NYC classics to link to Explore');
   assert.deepEqual(links.filter((p) => !ids.has(p.nyc)).map((p) => p.name), []);
 });
+
+test('Iconic Americas: a Theme Parks category with the big Disney, Universal and Six Flags parks', () => {
+  const { AMERICAS, AM_KIND } = loadLogic();
+  assert.ok(AM_KIND.theme, 'theme kind exists');
+  const theme = AMERICAS.filter((p) => p.kind === 'theme').map((p) => p.name);
+  assert.ok(theme.length >= 35, 'only ' + theme.length + ' theme parks');
+  const must = ['Walt Disney World', 'Magic Kingdom', 'EPCOT', "Disney's Hollywood Studios", "Disney's Animal Kingdom", 'Disneyland', 'Disney California Adventure',
+    'Universal Studios Florida', 'Universal Islands of Adventure', 'Universal Epic Universe', 'Universal Studios Hollywood', 'Six Flags Great Adventure',
+    'Six Flags Magic Mountain', 'Cedar Point', "Knott's Berry Farm", "Canada's Wonderland"];
+  assert.deepEqual(must.filter((n) => !theme.includes(n)), []);
+});

@@ -84,9 +84,9 @@ Places that have moved were updated; ones that may have closed were removed.
   (data test).
 
 ### Per-person state (localStorage)
-`{ schemaVersion: 3, visited: [ids], plan: [ordered ids], customItems: [spots],
-americas: { been: [ids], bucket: [ids] } }` under key `nyc-todo:v1` (v3 added
-`americas`; v2 data upgrades in place). Photo lookups are cached separately
+`{ schemaVersion: 4, visited: [ids], plan: [ordered ids], customItems: [spots],
+pv: [ids], americas: { been: [ids], bucket: [ids] } }` under key `nyc-todo:v1`
+(v3 added `americas`, v4 added `pv`; older data upgrades in place). Photo lookups are cached separately
 under `nyc-todo:americas-img:v1` (article title → photo URL, or `null` when the
 article has no photo). Custom spot ids are machine-generated
 (`c_<timestamp>_<rand>`), never derived from the name, so they can't collide
@@ -112,7 +112,9 @@ with a seed slug.
    notes survive. Custom spots sharing a name merge with each other.
 4. **Clean up:** drop ids that match no live spot; de-dup `visited` (set) and
    `plan` (first position wins).
-5. **Iconic Americas marks:** create `americas` when missing (or malformed);
+5. **PV picks** go through the same renames, custom-spot merges, orphan drop
+   and de-dup as Visited.
+6. **Iconic Americas marks:** create `americas` when missing (or malformed);
    keep only ids that still name a place, de-duped.
 
 All lookup maps are prototype-free (`Object.create(null)`), so a spot named
@@ -198,7 +200,7 @@ could replace later.
 The classic, iconic tourist sights across the Americas: places people travel
 across the country for, not neighbourhood picks. One short card per place.
 
-**Catalog (`AMERICAS`, 725 places).** Each place: `id`, `name`, `country`,
+**Catalog (`AMERICAS`, 754 places).** Each place: `id`, `name`, `country`,
 `region` (full state/province/department name), `near` (gateway city/town),
 `kind`, `vibes[]` (1–3), `emoji`, `blurb` (one sentence, ≤ 120 chars), `wiki`
 (English Wikipedia article title, used for the photo), optional `photo` (a
@@ -210,7 +212,8 @@ of Liberty; the card gets a 🧭 In NYC Explore button).
   Caribbean islands and Bermuda; every South American country.
 - **Kinds (`AM_KIND`):** 🏞️ National Parks · 🌋 Natural Wonders · 🏙️ City
   Landmarks · 🌉 Bridges & Engineering · 🗿 Monuments & Memorials · 🏛️ Ancient
-  & Historic · 🏖️ Beaches & Islands · 🏔️ Mountains & Glaciers · 🎡 Culture & Fun.
+  & Historic · 🏖️ Beaches & Islands · 🏔️ Mountains & Glaciers · 🎢 Theme Parks
+  (Disney, Universal, Six Flags, SeaWorld, Cedar Point… 43) · 🎨 Museums & Culture.
 - **Vibes (`AM_VIBE`):** 🌲 Epic Nature · 🌃 Big City · 📜 History & Culture ·
   🧗 Adventure · 🌴 Beach & Chill · 💕 Romantic · 👨‍👩‍👧 Family Fun · 📸 Iconic Views.
 - **Regions (`AM_REGIONS`):** United States, Canada, Mexico, Central America,
@@ -273,6 +276,24 @@ author and licence); if the image fails, the postcard stays. Cloud Gate and
 Carhenge are copyrighted artworks with no free photo, so they keep their
 postcards. Search input is debounced (150 ms).
 
+### 💜 PV Recommended
+A personal list of favourite NYC spots to recommend to friends.
+- **🤍 PV Recommend / 💜 PV Recommended** toggle in the detail pane
+  (`aria-pressed`); picked rows show 💜.
+- **💜 PV Picks N** is a third list mode in Explore (beside Highlights and All);
+  search, filters and grouping still apply.
+- **📋 Copy List** copies `pvListText`: picks grouped by borough (Jersey City
+  first), one line each with area and blurb, plus the share link. Uses the
+  Clipboard API, falls back to `execCommand('copy')`, and if both fail shows the
+  text in a dialog to copy by hand.
+- **🔗 Share Link** (`pvShareUrl`): the page URL with `#pv=id1,id2…` (up to
+  300). On phones it opens the system share sheet. Only catalog spots travel;
+  custom spots only exist in one browser, so they appear in Copy List only.
+- Opening a link with `#pv=` (`parsePvHash`: renamed ids followed, unknown ones
+  dropped) shows a **shared view**: a banner, only those spots, the first one
+  open. **See All Spots** clears the hash and returns to Highlights. The
+  friend's own data is untouched.
+
 ### Visited and progress
 Toggle anywhere; the header of the index shows "You've Visited N Spots" and
 "N of total".
@@ -323,7 +344,9 @@ default. An estimate, not live routing; the UI labels it as such.
   distances,
   walk/ferry rules, Eat Nearby, hop labels, travel time,
   borough mapping, storage failure, theme contrast.
-- `test/data.test.js` (31): catalog shape and size, coordinates inside each
+- `test/pv.test.js` (4): PV picks through reconcile (renames, merges,
+  orphans, v3 upgrade), save/reload, share link round trip, copy-list text.
+- `test/data.test.js` (32): catalog shape and size, coordinates inside each
   borough, food details present, Date Night rules and coverage,
   dessert stops, free/low-budget coverage, Eat Nearby coverage, network loads only
   inside the photo loader and only to Wikipedia, unique
@@ -333,7 +356,7 @@ default. An estimate, not live routing; the UI labels it as such.
   Iconic Americas: 450+ well-formed places, unique ids/names/articles,
   coordinates inside each country (`test/country-boxes.js`), every US state and
   Canadian province/territory covered, minimum counts per region, the classics
-  present, NYC links valid.
+  present, NYC links valid, Theme Parks category with the big parks.
 
 UI changes are verified in a headless browser at phone and laptop widths.
 Each batch went through an independent review before release.

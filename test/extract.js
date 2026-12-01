@@ -21,6 +21,7 @@ const EXPORTS = ['normalizeKey', 'makeCustomId', 'addCustomItem', 'reconcile', '
   'applyFilters', 'pickSurprise', 'progress', 'deriveAreas', 'makeStore', 'safeStorage',
   'suggestNames', 'searchItems', 'generatePlan', 'travelTime', 'boroughOf', 'hopKind', 'distanceMeters', 'hopInfo', 'locate', 'nearbyFood', 'nearbySpots', 'suggestNearPlan', 'contrastRatio', 'THEMES',
   'SEED', 'KB_EXTRA', 'V1_RENAMES',
+  'pvShareUrl', 'parsePvHash', 'pvListText',
   'AMERICAS', 'AM_KIND', 'AM_KIND_ORDER', 'AM_VIBE', 'AM_VIBE_ORDER', 'AM_REGIONS', 'AM_HOME', 'AM_BANDS', 'amRegionOf', 'amMiles', 'amBand', 'foldKey',
   'amFilter', 'amGroup', 'amTitleUrl', 'amPickBatch', 'amCommonsFileUrl', 'amPhotoKey', 'amStates', 'amStateKey', 'amSearchUrl', 'amArticleUrl', 'amPickThumb', 'amTitleMatches', 'amPhotoCredit', 'isWikimediaImage', 'makePhotoCache', 'amMapsUrl'];
 

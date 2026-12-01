@@ -31,10 +31,16 @@ Americas**, from Niagara Falls and the Grand Canyon to Machu Picchu.
   plus a 326-place knowledge base) and auto-fills categories, area, budget, mood,
   time, and a description; remove spots you added anytime.
 - **Visited** toggle on every spot with a progress counter.
-- **🌎 Iconic Americas** — its own tab of 725 classic tourist sights across the US
+- **💜 PV Recommended** — tap **🤍 PV Recommend** on any spot to keep a list of
+  favourites to pass on. **💜 PV Picks** in Explore shows the list, with
+  **📋 Copy List** (picks grouped by borough, ready to paste into a message) and
+  **🔗 Share Link** (anyone who opens the link sees your picks, even though marks
+  are saved per browser).
+- **🌎 Iconic Americas** — its own tab of 754 classic tourist sights across the US
   (every state, Alaska and Hawaii), Canada, Mexico, Central America, the Caribbean
   and South America: national parks, natural wonders, landmarks, bridges,
-  monuments, ancient sites, beaches and mountains. Each card has a photo, its
+  monuments, ancient sites, beaches, mountains and **🎢 theme parks** (all four
+  Disney World parks, Disneyland, Universal, Six Flags, Cedar Point and more). Each card has a photo, its
   state/province and country, its category and vibes, a one-line description
   and how far it is from Jersey City. Group by **🗺️ Country & State**,
   **✈️ Distance** (Road Trip / Short Flight / Cross-Country / Long Haul),
@@ -78,7 +84,7 @@ Anyone on the internet can open that link — no login, no install. Share away. 
 
 ## How your data works (per-device for now)
 
-Your **Visited** marks, the spots **you add**, and your Iconic Americas **Been There**
+Your **Visited** marks, **PV picks**, the spots **you add**, and your Iconic Americas **Been There**
 and **Bucket List** picks are saved in *your own browser*
 using `localStorage`. That means:
 
