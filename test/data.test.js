@@ -169,12 +169,23 @@ test('enrich recognizes a KB_EXTRA-only place and fills a blurb', () => {
   assert.ok(e.blurb.length > 0);
 });
 
-test('the app makes no network requests (plain outbound links are allowed)', () => {
+test('network requests: none, except Wikipedia photo lookups inside the Iconic Americas photo loader', () => {
   const fs = require('node:fs');
   const html = fs.readFileSync(require('./extract').HTML_PATH, 'utf8');
+  const START = '/* ==PHOTO-START== */', END = '/* ==PHOTO-END== */';
+  const a = html.indexOf(START), b = html.indexOf(END);
+  assert.ok(a !== -1 && b > a, 'photo loader markers missing');
+  assert.equal(html.indexOf(START, a + 1), -1, 'only one photo loader block');
+  const outside = html.slice(0, a) + html.slice(b);
+  const loader = html.slice(a, b);
   const loads = [/<script[^>]+src=/i, /<link\b/i, /<img\b/i, /<iframe\b/i, /@import/i, /url\(\s*['"]?https?:/i,
-    /\bfetch\(/, /XMLHttpRequest/, /new\s+WebSocket/, /navigator\.sendBeacon/, /\.innerHTML\s*=/];
-  assert.deepEqual(loads.filter(re => re.test(html)).map(String), []);
+    /\bfetch\(/, /XMLHttpRequest/, /new\s+WebSocket/, /navigator\.sendBeacon/, /\.innerHTML\s*=/, /el\('img'/, /createElement\(['"]img/];
+  assert.deepEqual(loads.filter(re => re.test(outside)).map(String), [], 'a network load outside the photo loader');
+  // The loader only fetches the two Wikipedia API URL builders and names no other origin.
+  assert.deepEqual(loader.match(/https?:\/\/[^'"\s)]+/g) || [], []);
+  assert.deepEqual((loader.match(/fetch\(([^)]*)\)/g) || []), ["fetch(url, { referrerPolicy: 'no-referrer' })"]);
+  assert.deepEqual((loader.match(/getJson\((am\w+)\(/g) || []).sort(), ['getJson(amSearchUrl(', 'getJson(amSummaryUrl('].sort());
+  for (const re of [/XMLHttpRequest/, /WebSocket/, /sendBeacon/, /innerHTML/]) assert.ok(!re.test(loader), String(re));
 });
 
 test('every food place has a reputation and a reservation policy', () => {
@@ -249,4 +260,74 @@ test('shown spots use plain neighborhood names that map to a borough and a trave
   const { SEED, boroughOf } = loadLogic();
   assert.deepEqual(SEED.filter((i) => i.area.includes(',')).map((i) => i.name + ' (' + i.area + ')'), []);
   assert.deepEqual(SEED.filter((i) => boroughOf(i.area) === 'Elsewhere').map((i) => i.name + ' (' + i.area + ')'), []);
+});
+
+// --- Iconic Americas catalog ---
+const US_STATES = ['Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado', 'Connecticut', 'Delaware', 'Florida', 'Georgia', 'Hawaii',
+  'Idaho', 'Illinois', 'Indiana', 'Iowa', 'Kansas', 'Kentucky', 'Louisiana', 'Maine', 'Maryland', 'Massachusetts', 'Michigan', 'Minnesota',
+  'Mississippi', 'Missouri', 'Montana', 'Nebraska', 'Nevada', 'New Hampshire', 'New Jersey', 'New Mexico', 'New York', 'North Carolina',
+  'North Dakota', 'Ohio', 'Oklahoma', 'Oregon', 'Pennsylvania', 'Rhode Island', 'South Carolina', 'South Dakota', 'Tennessee', 'Texas', 'Utah',
+  'Vermont', 'Virginia', 'Washington', 'West Virginia', 'Wisconsin', 'Wyoming', 'Washington, D.C.'];
+const CA_PROVINCES = ['Alberta', 'British Columbia', 'Manitoba', 'New Brunswick', 'Newfoundland and Labrador', 'Nova Scotia', 'Ontario',
+  'Prince Edward Island', 'Quebec', 'Saskatchewan', 'Northwest Territories', 'Nunavut', 'Yukon'];
+
+test('Iconic Americas: 450+ well-formed places with valid kinds, vibes, short blurbs and plain wiki titles', () => {
+  const { AMERICAS, AM_KIND, AM_VIBE } = loadLogic();
+  assert.ok(AMERICAS.length >= 450, 'only ' + AMERICAS.length + ' places');
+  const need = ['id', 'name', 'country', 'region', 'near', 'kind', 'vibes', 'emoji', 'blurb', 'wiki', 'lat', 'lng'];
+  const bad = AMERICAS.filter((p) => need.some((k) => p[k] === undefined || p[k] === '') || !AM_KIND[p.kind] ||
+    !Array.isArray(p.vibes) || !p.vibes.length || p.vibes.length > 3 || p.vibes.some((v) => !AM_VIBE[v]) ||
+    p.blurb.length > 120 || /_|%[0-9A-F]{2}|https?:/.test(p.wiki) || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(p.id)).map((p) => p.name);
+  assert.deepEqual(bad, []);
+});
+
+test('Iconic Americas: ids, names and wiki articles are unique', () => {
+  const { AMERICAS, foldKey } = loadLogic();
+  const dupes = (xs) => xs.filter((x, i) => xs.indexOf(x) !== i);
+  assert.deepEqual(dupes(AMERICAS.map((p) => p.id)), []);
+  assert.deepEqual(dupes(AMERICAS.map((p) => foldKey(p.name).replace(/^the /, ''))), []);
+  assert.deepEqual(dupes(AMERICAS.map((p) => p.wiki.toLowerCase())), []);
+});
+
+test('Iconic Americas: every country has a region and coordinates inside that country', () => {
+  const { AMERICAS, amRegionOf } = loadLogic();
+  const { BOX } = require('./country-boxes');
+  assert.deepEqual(AMERICAS.filter((p) => !amRegionOf(p.country)).map((p) => p.name + ' (' + p.country + ')'), []);
+  const outside = AMERICAS.filter((p) => !(BOX[p.country] || []).some((b) => p.lat >= b[0] && p.lat <= b[1] && p.lng >= b[2] && p.lng <= b[3]));
+  assert.deepEqual(outside.map((p) => p.name), []);
+});
+
+test('Iconic Americas: every US state, D.C. and every Canadian province and territory is covered', () => {
+  const { AMERICAS } = loadLogic();
+  const regions = (c) => new Set(AMERICAS.filter((p) => p.country === c).map((p) => p.region));
+  const us = regions('United States'), ca = regions('Canada');
+  assert.deepEqual(US_STATES.filter((s) => !us.has(s)), [], 'missing US states');
+  assert.deepEqual([...us].filter((s) => !US_STATES.includes(s)), [], 'US region names must be full state names');
+  assert.deepEqual(CA_PROVINCES.filter((s) => !ca.has(s)), [], 'missing provinces');
+  assert.deepEqual([...ca].filter((s) => !CA_PROVINCES.includes(s)), [], 'Canadian region names must be full province names');
+});
+
+test('Iconic Americas: every region of the Americas is well represented', () => {
+  const { AMERICAS, amRegionOf } = loadLogic();
+  const n = {};
+  AMERICAS.forEach((p) => { const k = amRegionOf(p.country).key; n[k] = (n[k] || 0) + 1; });
+  const min = { us: 200, canada: 45, mexico: 25, central: 12, caribbean: 20, south: 60 };
+  assert.deepEqual(Object.keys(min).filter((k) => !(n[k] >= min[k])).map((k) => k + ': ' + (n[k] || 0)), []);
+});
+
+test('Iconic Americas: the classics are all there', () => {
+  const { AMERICAS } = loadLogic();
+  const names = AMERICAS.map((p) => p.name);
+  const must = [/^Niagara Falls/, /Empire State Building/, /Statue of Liberty/, /Golden Gate Bridge/, /^Grand Canyon/, /Cloud Gate/, /^Yosemite/,
+    /^Yellowstone/, /Mount Rushmore/, /Machu Picchu/, /Christ the Redeemer/, /Chich[eé]n Itz[aá]/, /CN Tower/, /Banff/, /Iguaz[uú] Falls/,
+    /Horseshoe Falls/, /Panama Canal/, /Gal[aá]pagos/, /Torres del Paine/, /Hollywood Sign/, /Las Vegas Strip/, /Walt Disney World/];
+  assert.deepEqual(must.filter((re) => !names.some((n) => re.test(n))).map(String), []);
+});
+
+test('Iconic Americas: NYC links point at real Explore spots', () => {
+  const { AMERICAS, SEED } = loadLogic();
+  const ids = new Set(SEED.map((s) => s.id));
+  const links = AMERICAS.filter((p) => p.nyc);
+  assert.ok(links.length >= 5, 'expected the NYC classics to link to Explore');
+  assert.deepEqual(links.filter((p) => !ids.has(p.nyc)).map((p) => p.name), []);
 });

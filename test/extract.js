@@ -20,7 +20,9 @@ const END = '/* ==LOGIC-END== */';
 const EXPORTS = ['normalizeKey', 'makeCustomId', 'addCustomItem', 'reconcile', 'enrich',
   'applyFilters', 'pickSurprise', 'progress', 'deriveAreas', 'makeStore', 'safeStorage',
   'suggestNames', 'searchItems', 'generatePlan', 'travelTime', 'boroughOf', 'hopKind', 'distanceMeters', 'hopInfo', 'locate', 'nearbyFood', 'nearbySpots', 'suggestNearPlan', 'contrastRatio', 'THEMES',
-  'SEED', 'KB_EXTRA', 'V1_RENAMES'];
+  'SEED', 'KB_EXTRA', 'V1_RENAMES',
+  'AMERICAS', 'AM_KIND', 'AM_KIND_ORDER', 'AM_VIBE', 'AM_VIBE_ORDER', 'AM_REGIONS', 'AM_HOME', 'AM_BANDS', 'amRegionOf', 'amMiles', 'amBand', 'foldKey',
+  'amFilter', 'amGroup', 'amSummaryUrl', 'amSearchUrl', 'amArticleUrl', 'amPickThumb', 'amTitleMatches', 'amPhotoCredit', 'isWikimediaImage', 'makePhotoCache', 'amMapsUrl'];
 
 function extractLogic(htmlPath = HTML_PATH) {
   const html = fs.readFileSync(htmlPath, 'utf8');

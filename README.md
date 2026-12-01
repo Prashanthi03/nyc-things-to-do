@@ -1,7 +1,8 @@
-# 🗽 Things to Do in NYC
+# 🗺️ Things to Do: NYC & Americas
 
 A bright, fun, New-York-themed web app for finding things to do across the five
-boroughs **and Jersey City**.
+boroughs **and Jersey City**, plus a bucket list of **the iconic sights across the
+Americas**, from Niagara Falls and the Grand Canyon to Machu Picchu.
 
 **Features**
 - **292 curated spots** across 9 categories (incl. 💕 Date Night); spots can belong to
@@ -30,6 +31,16 @@ boroughs **and Jersey City**.
   plus a 326-place knowledge base) and auto-fills categories, area, budget, mood,
   time, and a description; remove spots you added anytime.
 - **Visited** toggle on every spot with a progress counter.
+- **🌎 Iconic Americas** — its own tab of 725 classic tourist sights across the US
+  (every state, Alaska and Hawaii), Canada, Mexico, Central America, the Caribbean
+  and South America: national parks, natural wonders, landmarks, bridges,
+  monuments, ancient sites, beaches and mountains. Each card has a photo, its
+  state/province and country, its category and vibes, a one-line description
+  and how far it is from Jersey City. Group by **🗺️ Country & State**,
+  **✈️ Distance** (Road Trip / Short Flight / Cross-Country / Long Haul),
+  **🏷️ Category** or **✨ Vibe**; search and filter by vibe, category and region.
+  Mark **✅ Been There** (with a "been to N of M" counter), add places to your
+  **⭐ Bucket List**, and open **🗺️ Live Info** on Google Maps.
 - **🍽️ Eat Nearby** on every spot: famous food within walking distance, with
   cuisine, budget, walk time, reputation and whether you need a reservation, plus
   a **⭐ Live Rating** link to Google Maps for current ratings and hours.
@@ -37,8 +48,9 @@ boroughs **and Jersey City**.
   every hop says how far it is and whether to walk, take transit or the ferry.
 
 It's a **single self-contained `index.html`** — all HTML, CSS, and JavaScript
-inline, no frameworks, no build step, and **no external network requests**. Open
-it anywhere.
+inline, no frameworks, no build step. The NYC side makes **no network requests**;
+the only ones are the Iconic Americas photos, fetched from Wikipedia. Open it
+anywhere.
 
 ## Try it locally
 
@@ -65,7 +77,8 @@ Anyone on the internet can open that link — no login, no install. Share away. 
 
 ## How your data works (per-device for now)
 
-Your **Visited** marks and the spots **you add** are saved in *your own browser*
+Your **Visited** marks, the spots **you add**, and your Iconic Americas **Been There**
+and **Bucket List** picks are saved in *your own browser*
 using `localStorage`. That means:
 
 - ✅ No accounts, no servers, totally private to you, works offline.
@@ -83,6 +96,13 @@ features plug into.
 - Served **from GitHub Pages**: the *first* visit needs the internet to fetch the
   one file; after that your browser caches it. (There's no service worker — that
   would break the single-file design.)
+- **Iconic Americas photos** are the one exception: each card loads the lead photo
+  from the place's Wikipedia article when you scroll near it. A **📷 Wikimedia**
+  credit on each photo links to its file page (photographer and licence). Your
+  browser remembers which photo goes with which place, so each place is looked up
+  once; a lookup that fails (offline, server busy) is tried again next time.
+  Until then the card shows a colourful emoji postcard; everything else on the
+  tab still works.
 
 ## Adding your own spots
 
@@ -107,5 +127,5 @@ Requires Node 16+ (uses only the built-in test runner — no `npm install`).
 ## What's inside
 
 - `index.html` — the whole app (ship this).
-- `test/` — logic and data-integrity tests.
+- `test/` — logic, Iconic Americas and data-integrity tests.
 - `DESIGN.md` — the design doc.

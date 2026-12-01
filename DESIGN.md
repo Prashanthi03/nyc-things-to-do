@@ -1,32 +1,40 @@
-# Things to Do in NYC — Design Doc
+# Things to Do: NYC & Americas — Design Doc
 
-*Status: current (v3) · Standalone personal project, published on GitHub Pages*
+*Status: current (v4) · Standalone personal project, published on GitHub Pages*
 
 ## Intent
 A bright, fun, New York–themed web app the owner shares **publicly** with
 friends and family. It helps people find things to do across NYC's five boroughs
 and Jersey City, decide what to do, plan a day, mark what they've done, and add
-their own spots.
+their own spots. A separate **🌎 Iconic Americas** tab is a bucket list of the
+classic tourist sights across the Americas (v4).
 
 ## Goals
 - Delightful, readable, unmistakably-NYC look.
 - Explore a curated catalog; get a random pick; plan a day; track Visited.
 - Add your own spots with offline smart suggestions; remove them later.
-- One **self-contained `index.html`**: all HTML/CSS/JS inline, zero network
-  requests, works from disk or GitHub Pages, phone and laptop.
+- One **self-contained `index.html`**: all HTML/CSS/JS inline, works from disk
+  or GitHub Pages, phone and laptop. Zero network requests, with **one scoped
+  exception**: Iconic Americas photos are looked up on Wikipedia (see Photos). A
+  data test enforces that nothing else loads anything.
 
 ## Non-goals (for now)
 - No shared or synced state: each browser on each device keeps its own data.
-- No accounts, no live maps or routing, no external APIs.
+- No accounts, no live maps or routing, no external APIs beyond the Wikipedia
+  photo lookup.
 - No live LLM/search lookup for Add (a public static file can't hold an API key).
 
 ## Approach
 Single `index.html`, vanilla HTML/CSS/JS, no frameworks or CDNs, no build step.
-The script has two marked blocks:
+The script has these marked blocks:
 - `/* ==LOGIC-START== */ … /* ==LOGIC-END== */`: pure, DOM-free logic and data.
   The Node test harness extracts this exact block and runs it, so tests exercise
   the shipped code.
 - `/* ==UI-START== */ … /* ==UI-END== */`: DOM rendering and event wiring.
+  Inside it, `/* ==PHOTO-START== */ … /* ==PHOTO-END== */` holds the photo
+  loader, the only code allowed to make network requests.
+- `// ==AMERICAS-DATA-START==` … `// ==AMERICAS-DATA-END==` (inside the logic
+  block): the generated Iconic Americas catalog (see below).
 
 ## Data
 
@@ -76,8 +84,11 @@ Places that have moved were updated; ones that may have closed were removed.
   (data test).
 
 ### Per-person state (localStorage)
-`{ schemaVersion: 2, visited: [ids], plan: [ordered ids], customItems: [spots] }`
-under key `nyc-todo:v1`. Custom spot ids are machine-generated
+`{ schemaVersion: 3, visited: [ids], plan: [ordered ids], customItems: [spots],
+americas: { been: [ids], bucket: [ids] } }` under key `nyc-todo:v1` (v3 added
+`americas`; v2 data upgrades in place). Photo lookups are cached separately
+under `nyc-todo:americas-img:v1` (article title → photo URL, or `null` when the
+article has no photo). Custom spot ids are machine-generated
 (`c_<timestamp>_<rand>`), never derived from the name, so they can't collide
 with a seed slug.
 
@@ -101,6 +112,8 @@ with a seed slug.
    notes survive. Custom spots sharing a name merge with each other.
 4. **Clean up:** drop ids that match no live spot; de-dup `visited` (set) and
    `plan` (first position wins).
+5. **Iconic Americas marks:** create `americas` when missing (or malformed);
+   keep only ids that still name a place, de-duped.
 
 All lookup maps are prototype-free (`Object.create(null)`), so a spot named
 "Constructor" can't collide with `Object` keys.
@@ -181,6 +194,74 @@ backdrop click won't discard typed details; focus is trapped in the dialog and
 moves to the new spot afterwards. `enrich` is the single seam a live lookup
 could replace later.
 
+### Iconic Americas (its own tab)
+The classic, iconic tourist sights across the Americas: places people travel
+across the country for, not neighbourhood picks. One short card per place.
+
+**Catalog (`AMERICAS`, 725 places).** Each place: `id`, `name`, `country`,
+`region` (full state/province/department name), `near` (gateway city/town),
+`kind`, `vibes[]` (1–3), `emoji`, `blurb` (one sentence, ≤ 120 chars), `wiki`
+(English Wikipedia article title, used for the photo), `lat`/`lng`, and optional
+`nyc` (the SEED id when the place is also an NYC Explore spot, e.g. the Statue
+of Liberty; the card gets a 🧭 In NYC Explore button).
+- **Coverage:** every US state, D.C., Alaska and Hawaii; every Canadian province
+  and territory; Mexico; all seven Central American countries; the well-known
+  Caribbean islands and Bermuda; every South American country.
+- **Kinds (`AM_KIND`):** 🏞️ National Parks · 🌋 Natural Wonders · 🏙️ City
+  Landmarks · 🌉 Bridges & Engineering · 🗿 Monuments & Memorials · 🏛️ Ancient
+  & Historic · 🏖️ Beaches & Islands · 🏔️ Mountains & Glaciers · 🎡 Culture & Fun.
+- **Vibes (`AM_VIBE`):** 🌲 Epic Nature · 🌃 Big City · 📜 History & Culture ·
+  🧗 Adventure · 🌴 Beach & Chill · 💕 Romantic · 👨‍👩‍👧 Family Fun · 📸 Iconic Views.
+- **Regions (`AM_REGIONS`):** United States, Canada, Mexico, Central America,
+  Caribbean & Bermuda, South America, each listing its countries in display
+  order.
+- **How it was built:** written per region into `.data/americas_*.json`
+  (gitignored), checked by `.data/check_americas.js` (fields, kinds, vibes,
+  coordinates inside the country), then `.data/merge_americas.js --write`
+  de-duplicates by name and by Wikipedia article, skips ids listed in
+  `.data/americas_drop.json` (review removals), reports places under 250 m
+  apart for a human decision, adds the `nyc` links and writes the sorted block
+  into `index.html`. Written without live lookups, so coordinates are approximate
+  (good to a few km, plenty for distance bands).
+
+**Page.** A toolbar (progress, search, group-by, toggles, filters) above a card
+grid (1 column on phones, auto-fill ≥ 250px wider). Surprise Me and Add A Spot
+are hidden on this tab because they act on the NYC list.
+- **Group by** (`amGroup`): 🗺️ **Country & State** (country groups in region
+  order, split by state/province), ✈️ **Distance** from Van Vorst St, Jersey City
+  (straight line: 🚗 Road Trip ≤ 350 mi so Niagara counts, 🛫 Short Flight ≤ 1,000,
+  ✈️ Cross-Country ≤ 2,500, 🌍 Long Haul; nearest first), 🏷️ **Category**, or
+  ✨ **Vibe** (a place shows under each of its vibes). Collapsible sticky headers.
+- **Search and filters** (`amFilter`): every word must match the name, state,
+  country, gateway town, region, category or vibe, ignoring case and accents
+  ("chichen itza"). Filters: vibe, category, region; toggles ⭐ Bucket List Only
+  and 🙈 Hide Been There.
+- **Card:** photo (or postcard), distance chip, name, "state · country · near
+  town", category badge and vibe chips, the blurb, ✅ Been There and ⭐ Bucket
+  List toggles (`aria-pressed`; updated in place so the grid doesn't jump, or
+  re-filtered when ⭐ Bucket List Only / 🙈 Hide Been There would now hide the
+  card), 🧭 In
+  NYC Explore when linked, 🗺️ Live Info ↗ (Google Maps search) and 📖 Wikipedia ↗.
+- **Progress:** "You've been to N of M · ⭐ K on your bucket list".
+
+**Photos.** Each card first renders a **postcard**: its emoji on a gradient in
+its category colour. When the card scrolls within ~600px of view
+(`IntersectionObserver`; cached photos go through it too, and the `<img>` is
+`loading="lazy"`), the loader fetches the article's REST summary
+(`/api/rest_v1/page/summary/<title>`) and uses its thumbnail; if there is none
+it tries one MediaWiki search (`generator=search&prop=pageimages`) for "name
+state" and accepts the hit only if its article title names the place
+(`amTitleMatches`), so it never shows another article's photo. At most 4
+lookups run at once, concurrent requests for the same article are shared, and a
+re-render stops watching detached cards. Requests send no referrer.
+`amPickThumb` accepts only `https://upload.wikimedia.org/` URLs, and the cache
+drops anything else on load. A real answer (photo, "no photo", or 404 = no such
+article) is cached per browser, batched into one write per second and flushed
+on `pagehide`; network errors and other HTTP errors are not cached, so they are
+retried next time. The photo fades in over the postcard with a **📷 Wikimedia**
+credit linking to the image's file page (`amPhotoCredit`: author and licence);
+if the image fails, the postcard stays. Search input is debounced (150 ms).
+
 ### Visited and progress
 Toggle anywhere; the header of the index shows "You've Visited N Spots" and
 "N of total".
@@ -217,18 +298,29 @@ default. An estimate, not live routing; the UI labels it as such.
 
 ## Testing
 `node --test test/` (Node 16, no dependencies):
+- `test/americas.test.js` (16): distance and bands, all four groupings,
+  search/filters and toggles, region lookup, v2 → v3 reconcile and save/reload
+  of Been There/Bucket List, photo URL builders, `amPickThumb` (summary, search,
+  disambiguation, non-Wikimedia URLs rejected, search hits must name the place),
+  photo credit link, photo cache (reload, "no photo", storage failure, batched
+  writes, edited-cache URLs refused), Google Maps link.
 - `test/logic.test.js` (66): dedup, reconcile/migration, enrich, search,
   filters, Surprise, plan generation and nearest-neighbor ordering, date plans,
   budget caps, desserts, nearby-to-add suggestions,
   distances,
   walk/ferry rules, Eat Nearby, hop labels, travel time,
   borough mapping, storage failure, theme contrast.
-- `test/data.test.js` (24): catalog shape and size, coordinates inside each
+- `test/data.test.js` (31): catalog shape and size, coordinates inside each
   borough, food details present, Date Night rules and coverage,
-  dessert stops, free/low-budget coverage, Eat Nearby coverage, no network loads, unique
+  dessert stops, free/low-budget coverage, Eat Nearby coverage, network loads only
+  inside the photo loader and only to Wikipedia, unique
   names/aliases,
   KB/catalog disjointness, every v1 id resolves, rename targets exist, stale
   spots absent, borough coverage, key names recognized and generic ones not.
+  Iconic Americas: 450+ well-formed places, unique ids/names/articles,
+  coordinates inside each country (`test/country-boxes.js`), every US state and
+  Canadian province/territory covered, minimum counts per region, the classics
+  present, NYC links valid.
 
 UI changes are verified in a headless browser at phone and laptop widths.
 Each batch went through an independent review before release.
@@ -243,6 +335,7 @@ Each batch went through an independent review before release.
 
 ## Files
 - `index.html`: the whole app (ship this).
-- `test/`: logic and data tests (`extract.js` is the harness).
+- `test/`: logic, Iconic Americas and data tests (`extract.js` is the harness,
+  `country-boxes.js` the coordinate boxes).
 - `README.md`: features and how to publish on GitHub Pages.
 - `DESIGN.md`: this document.

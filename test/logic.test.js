@@ -265,7 +265,7 @@ test('reconcile upgrades v1 custom items (single category) and drops nameless ju
   assert.deepEqual(out.customItems[0].categories, ['food']);
   assert.deepEqual(out.customItems[0].moods, ['foodie']);
   assert.deepEqual(out.visited, ['c_9_zz']);
-  assert.equal(out.schemaVersion, 2);
+  assert.equal(out.schemaVersion, 3);
 });
 test('reconcile with V1_RENAMES keeps v1 Visited/Plan marks on renamed spots', () => {
   const { reconcile, SEED, V1_RENAMES } = loadLogic();
